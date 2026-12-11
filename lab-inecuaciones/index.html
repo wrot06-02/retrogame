@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio de Inecuaciones | Matemáticas Generales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              800: '#312e81',
+              900: '#1e1b4b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilos matemáticos nítidos y tipografía académica */
+    .math-expr {
+      font-family: 'JetBrains Mono', 'Inter', monospace;
+      letter-spacing: -0.02em;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 0.25rem;
+      line-height: 1.15;
+    }
+    .frac-num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 0.35rem 0.15rem 0.35rem;
+      display: block;
+      text-align: center;
+    }
+    .frac-den {
+      padding: 0.15rem 0.35rem 0 0.35rem;
+      display: block;
+      text-align: center;
+    }
+    .frac-sm {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 0.85em;
+      line-height: 1.05;
+      margin: 0 0.15rem;
+    }
+    .frac-sm .frac-num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 0.2rem 0.08rem 0.2rem;
+    }
+    .frac-sm .frac-den {
+      padding: 0.08rem 0.2rem 0 0.2rem;
+    }
+    /* Animaciones suaves */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.28s ease-out forwards;
+    }
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Barra de navegación superior -->
+  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-indigo-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner">
+          <span class="font-mono font-bold text-lg text-indigo-200">≤≥</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Laboratorio de Inecuaciones</h1>
+            <span class="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/40 text-indigo-100 border border-indigo-400/30">
+              Primer Semestre
+            </span>
+          </div>
+          <p class="text-xs text-indigo-200">Matemáticas Generales • Práctica Interactiva y Recta Real</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-toggle-guide" type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 border border-white/20 transition cursor-pointer">
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <span>Guía Rápida</span>
+        </button>
+
+        <button id="btn-reset-stats" type="button" title="Reiniciar estadísticas"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-indigo-200 hover:text-white hover:bg-white/10 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span class="hidden md:inline">Reiniciar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Panel desplegable: Guía Rápida / Chuleta Teórica -->
+  <section id="theory-drawer" class="hidden bg-white border-b border-slate-200 shadow-sm animate-fade-in">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Guía Rápida y Propiedades Fundamentales de las Desigualdades</h2>
+        </div>
+        <button id="btn-close-guide" type="button" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <!-- Tarjeta 1: Propiedades y regla del negativo -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <h3 class="font-bold text-brand-900 mb-2 flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-xs">1</span>
+            Propiedades Algebraicas
+          </h3>
+          <ul class="space-y-2 text-slate-700 text-xs sm:text-sm">
+            <li>• <strong>Suma / Resta:</strong> Si <span class="math-expr font-semibold">a &lt; b</span>, entonces <span class="math-expr font-semibold">a ± c &lt; b ± c</span> (el sentido se mantiene).</li>
+            <li>• <strong>Multiplicación / División positiva (<span class="math-expr">c &gt; 0</span>):</strong> El sentido se mantiene.</li>
+            <li class="p-2 rounded-xl bg-amber-100/80 border border-amber-300 text-amber-950">
+              <strong>¡Regla crítica! Negativos (<span class="math-expr">c &lt; 0</span>):</strong> Al multiplicar o dividir por un número negativo, <strong>se invierte el signo</strong>: si <span class="math-expr">a &lt; b</span> y <span class="math-expr">c &lt; 0</span>, entonces <span class="math-expr font-bold">ac &gt; bc</span>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Tarjeta 2: Equivalencias Intervalos y Recta -->
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <h3 class="font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-xs">2</span>
+            Notación de Intervalos y Gráfica
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-1.5">Desigualdad</th>
+                  <th class="py-1.5">Intervalo</th>
+                  <th class="py-1.5">Extremo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/70 font-mono">
+                <tr>
+                  <td class="py-1.5">a &lt; x &lt; b</td>
+                  <td class="py-1.5 text-brand-700 font-semibold">(a, b)</td>
+                  <td class="py-1.5 font-sans">○ Abierto</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5">a ≤ x ≤ b</td>
+                  <td class="py-1.5 text-brand-700 font-semibold">[a, b]</td>
+                  <td class="py-1.5 font-sans">● Cerrado</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5">x &gt; a</td>
+                  <td class="py-1.5 text-brand-700 font-semibold">(a, +∞)</td>
+                  <td class="py-1.5 font-sans">∞ siempre ( )</td>
+                </tr>
+                <tr>
+                  <td class="py-1.5">x ≤ b</td>
+                  <td class="py-1.5 text-brand-700 font-semibold">(-∞, b]</td>
+                  <td class="py-1.5 font-sans">-∞ siempre ( )</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tarjeta 3: Racionales y Valor Absoluto -->
+        <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+          <h3 class="font-bold text-emerald-950 mb-2 flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-xs">3</span>
+            Racionales y Valor Absoluto
+          </h3>
+          <ul class="space-y-2 text-slate-700 text-xs sm:text-sm">
+            <li>• <strong>Racionales <span class="math-expr">P(x)/Q(x) ≥ 0</span>:</strong> Nunca multipliques en cruz por <span class="math-expr">Q(x)</span>. Halla puntos críticos y recuerda que <span class="math-expr font-bold text-rose-700">Q(x) ≠ 0</span> (siempre lleva paréntesis abierto <span class="math-expr">( )</span>).</li>
+            <li>• <strong>Valor Absoluto (<span class="math-expr">c &gt; 0</span>):</strong><br>
+              <span class="math-expr font-semibold">|u| &lt; c ⇔ -c &lt; u &lt; c</span> (Intersección)<br>
+              <span class="math-expr font-semibold">|u| &gt; c ⇔ u &lt; -c ∪ u &gt; c</span> (Unión)
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Selector de Niveles -->
+    <div class="mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Selecciona el módulo de práctica</span>
+        <span id="level-subtitle" class="text-xs text-slate-500 font-medium">Despeje lineal, cambio de sentido y desigualdades simultáneas</span>
+      </div>
+      <div id="level-tabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <button data-level="1" type="button"
+          class="level-tab active text-left p-3 rounded-2xl border-2 border-brand-600 bg-brand-50/80 shadow-sm transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700">Nivel 1</span>
+            <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Lineales</div>
+          <div class="text-[11px] text-slate-500 truncate">Simples y dobles</div>
+        </button>
+
+        <button data-level="2" type="button"
+          class="level-tab text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-300 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nivel 2</span>
+            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Cuadráticas</div>
+          <div class="text-[11px] text-slate-500 truncate">Tabla de signos</div>
+        </button>
+
+        <button data-level="3" type="button"
+          class="level-tab text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-300 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nivel 3</span>
+            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Racionales</div>
+          <div class="text-[11px] text-slate-500 truncate">Restricción Q(x) ≠ 0</div>
+        </button>
+
+        <button data-level="4" type="button"
+          class="level-tab text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-brand-300 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Nivel 4</span>
+            <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Valor Absoluto</div>
+          <div class="text-[11px] text-slate-500 truncate">|ax + b| &lt;, ≤, &gt;, ≥ c</div>
+        </button>
+
+        <button data-level="5" type="button"
+          class="level-tab col-span-2 sm:col-span-1 text-left p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-amber-400 transition cursor-pointer">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Simulacro</span>
+            <span class="text-xs">⚡</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900">Modo Mixto</div>
+          <div class="text-[11px] text-slate-500 truncate">Todos los temas</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Layout Principal: Área de Trabajo (Izquierda) + Panel de Progreso (Derecha) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Columna Principal: Ejercicio, Respuesta, Recta Real y Procedimiento -->
+      <div class="lg:col-span-8 space-y-6">
+        
+        <!-- Tarjeta del Problema Actual -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+          <!-- Encabezado de la tarjeta -->
+          <div class="px-5 sm:px-7 py-4 bg-slate-50/80 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span id="problem-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-brand-100 text-brand-800">
+                Nivel 1 • Lineal
+              </span>
+              <span id="problem-number" class="text-xs font-semibold text-slate-500">Ejercicio #1</span>
+            </div>
+
+            <!-- Selector de modalidad de respuesta -->
+            <div class="inline-flex rounded-xl bg-slate-200/70 p-1 text-xs font-semibold">
+              <button id="mode-interval-btn" type="button"
+                class="px-3 py-1.5 rounded-lg bg-white text-brand-700 shadow-sm transition cursor-pointer">
+                Notación Intervalo
+              </button>
+              <button id="mode-mc-btn" type="button"
+                class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                Opción Múltiple
+              </button>
+            </div>
+          </div>
+
+          <!-- Enunciado Matemático -->
+          <div class="px-5 sm:px-8 py-7 text-center">
+            <p class="text-xs sm:text-sm font-medium text-slate-500 mb-3">
+              Halle el conjunto solución en los números reales (<span class="math-expr font-semibold">ℝ</span>) para la siguiente inecuación:
+            </p>
+            <div id="problem-display"
+              class="math-expr text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 py-5 px-4 rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/80 inline-block min-w-[260px] sm:min-w-[360px] shadow-inner">
+              <!-- Expresión matemática dinámica -->
+            </div>
+            <div id="problem-hint-tag" class="mt-3 text-xs text-slate-500 flex items-center justify-center gap-1.5">
+              <!-- Pista contextual breve -->
+            </div>
+          </div>
+
+          <!-- Área de Respuesta -->
+          <div class="px-5 sm:px-8 pb-7">
+            <!-- Modalidad A: Constructor de Notación de Intervalos -->
+            <div id="interval-input-section" class="space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="interval-input" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Conjunto Solución <span class="math-expr lowercase font-semibold text-brand-600">(S =)</span>
+                </label>
+                <span class="text-[11px] text-slate-400">Usa fracciones como <code class="bg-slate-100 px-1 rounded">3/2</code> si aplica</span>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                  <input id="interval-input" type="text" autocomplete="off" spellcheck="false"
+                    placeholder="Ej: (-∞, 4]  o  (-2, 3) ∪ (5, +∞)"
+                    class="math-expr w-full px-4 py-3.5 text-base sm:text-lg font-semibold rounded-2xl border-2 border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-500/15 outline-none transition bg-white text-slate-900 placeholder:text-slate-400 placeholder:font-normal">
+                  <button id="btn-clear-input" type="button" title="Limpiar campo"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <button id="btn-check-interval" type="button"
+                  class="px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer shrink-0">
+                  Verificar
+                </button>
+              </div>
+
+              <!-- Teclado rápido de símbolos matemáticos -->
+              <div class="pt-1">
+                <div class="text-[11px] font-medium text-slate-500 mb-1.5">Teclado rápido de símbolos:</div>
+                <div class="flex flex-wrap gap-1.5" id="symbol-keypad">
+                  <button type="button" data-sym="(" class="sym-btn math-expr px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-100 hover:text-brand-800 border border-slate-200 font-bold text-sm transition cursor-pointer">(</button>
+                  <button type="button" data-sym=")" class="sym-btn math-expr px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-100 hover:text-brand-800 border border-slate-200 font-bold text-sm transition cursor-pointer">)</button>
+                  <button type="button" data-sym="[" class="sym-btn math-expr px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-100 hover:text-brand-800 border border-slate-200 font-bold text-sm transition cursor-pointer">[</button>
+                  <button type="button" data-sym="]" class="sym-btn math-expr px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-100 hover:text-brand-800 border border-slate-200 font-bold text-sm transition cursor-pointer">]</button>
+                  <button type="button" data-sym="-∞" class="sym-btn math-expr px-3 py-2 rounded-xl bg-indigo-50 hover:bg-brand-100 text-brand-800 border border-indigo-200 font-bold text-sm transition cursor-pointer">-∞</button>
+                  <button type="button" data-sym="+∞" class="sym-btn math-expr px-3 py-2 rounded-xl bg-indigo-50 hover:bg-brand-100 text-brand-800 border border-indigo-200 font-bold text-sm transition cursor-pointer">+∞</button>
+                  <button type="button" data-sym=" ∪ " class="sym-btn math-expr px-3 py-2 rounded-xl bg-indigo-50 hover:bg-brand-100 text-brand-800 border border-indigo-200 font-bold text-sm transition cursor-pointer">∪</button>
+                  <button type="button" data-sym=", " class="sym-btn math-expr px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-100 hover:text-brand-800 border border-slate-200 font-bold text-sm transition cursor-pointer">,</button>
+                  <button type="button" data-sym="/" class="sym-btn math-expr px-3 py-2 rounded-xl bg-slate-100 hover:bg-brand-100 hover:text-brand-800 border border-slate-200 font-bold text-sm transition cursor-pointer">/</button>
+                  <button type="button" data-sym="∅" class="sym-btn math-expr px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-sm transition cursor-pointer">∅</button>
+                  <button type="button" data-sym="ℝ" class="sym-btn math-expr px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm transition cursor-pointer">ℝ</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modalidad B: Opción Múltiple Inteligente -->
+            <div id="mc-input-section" class="hidden space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+                Selecciona el conjunto solución correcto (cuidado con los distractores):
+              </div>
+              <div id="mc-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Opciones generadas dinámicamente -->
+              </div>
+            </div>
+
+            <!-- Barra de acciones secundarias -->
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <button id="btn-show-steps" type="button"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200/80 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+                <span>Ver procedimiento</span>
+              </button>
+
+              <button id="btn-next-problem" type="button"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300/80 transition cursor-pointer">
+                <span>Siguiente ejercicio</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Retroalimentación + Recta Numérica Interactiva -->
+        <div id="feedback-card" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+          <div id="feedback-banner" class="px-6 py-4 flex items-start gap-3.5">
+            <!-- Icono y mensaje de diagnóstico dinámico -->
+          </div>
+
+          <!-- Visualización de la Recta Real (SVG) -->
+          <div class="px-5 sm:px-7 py-5 bg-slate-50/70 border-t border-slate-200/80">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
+                <span>Representación en la Recta Real (ℝ)</span>
+              </h3>
+              <div class="flex items-center gap-4 text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full border-2 border-brand-600 bg-white inline-block"></span>
+                  <span>Abierto (&lt;, &gt;, Q(x)≠0)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-full bg-brand-600 inline-block"></span>
+                  <span>Cerrado (≤, ≥)</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="w-full bg-white rounded-2xl border border-slate-200 p-3 shadow-inner overflow-hidden">
+              <svg id="number-line-svg" viewBox="0 0 700 135" class="w-full h-auto select-none"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Procedimiento Paso a Paso -->
+        <div id="steps-card" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden animate-fade-in">
+          <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+              <h3 class="font-bold text-sm sm:text-base">Desarrollo Algebraico Paso a Paso</h3>
+            </div>
+            <span class="text-xs text-indigo-200 font-mono">Solución Oficial</span>
+          </div>
+          <div id="steps-content" class="p-6 space-y-4 text-sm text-slate-700 leading-relaxed">
+            <!-- Pasos dinámicos -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Columna Derecha: Panel de Progreso y Desempeño por Tema -->
+      <aside class="lg:col-span-4 space-y-6">
+        <!-- Resumen de Métricas -->
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-600">Tu Progreso Académico</h2>
+            <span id="rank-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-brand-700 border border-indigo-200">
+              Iniciando
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center mb-6">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+              <div id="stat-solved" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="text-[11px] font-medium text-slate-500 mt-0.5">Resueltos</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+              <div id="stat-accuracy" class="text-2xl font-extrabold text-emerald-700">0%</div>
+              <div class="text-[11px] font-medium text-emerald-800/80 mt-0.5">Precisión</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+              <div id="stat-streak" class="text-2xl font-extrabold text-amber-600">0 🔥</div>
+              <div class="text-[11px] font-medium text-amber-800/80 mt-0.5">Racha</div>
+            </div>
+          </div>
+
+          <!-- Desglose por Tema -->
+          <div class="space-y-3.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Desempeño por Tema</h3>
+            
+            <!-- Tema 1 -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">1. Inecuaciones Lineales</span>
+                <span id="topic-1-text" class="text-slate-500 font-mono">0/0</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="topic-1-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Tema 2 -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">2. Cuadráticas y Polinómicas</span>
+                <span id="topic-2-text" class="text-slate-500 font-mono">0/0</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="topic-2-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Tema 3 -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">3. Inecuaciones Racionales</span>
+                <span id="topic-3-text" class="text-slate-500 font-mono">0/0</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="topic-3-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Tema 4 -->
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700">4. Valor Absoluto</span>
+                <span id="topic-4-text" class="text-slate-500 font-mono">0/0</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="topic-4-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta de Consejos Universitarios -->
+        <div class="bg-gradient-to-br from-brand-900 to-indigo-950 text-white rounded-3xl p-6 shadow-sm">
+          <div class="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-2">
+            <span>Tip de Parcial</span>
+          </div>
+          <p id="exam-tip-text" class="text-sm text-indigo-100 leading-relaxed">
+            En inecuaciones racionales como <span class="math-expr font-semibold text-white">(x - a)/(x - b) ≥ 0</span>, nunca pases el denominador a multiplicar al otro lado: su signo depende de <span class="math-expr font-semibold text-white">x</span>. Usa siempre el método de puntos críticos.
+          </p>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Laboratorio Interactivo de Matemáticas Generales • Primer Semestre Universitario</span>
+      <span>Notación estándar de intervalos en ℝ</span>
+    </div>
+  </footer>
+
+  <!-- Lógica Matemática, Generador de Problemas, Parser de Intervalos y Gráfica SVG -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================================
+         1. UTILIDADES ARITMÉTICAS Y FRACCIONES EXACTAS
+         ========================================================================== */
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      // Representa un número racional exacto num / den
+      function makeFrac(num, den = 1) {
+        if (den === 0) throw new Error('División por cero');
+        if (num === 0) return { num: 0, den: 1, val: 0 };
+        if (den < 0) {
+          num = -num;
+          den = -den;
+        }
+        const g = gcd(num, den);
+        return {
+          num: num / g,
+          den: den / g,
+          val: (num / g) / (den / g)
+        };
+      }
+
+      function fracToPlain(f) {
+        if (f.den === 1) return `${f.num}`;
+        return `${f.num}/${f.den}`;
+      }
+
+      function fracToHTML(f) {
+        if (f.den === 1) return `${f.num}`;
+        const sign = f.num < 0 ? '-' : '';
+        return `${sign}<span class="frac-sm"><span class="frac-num">${Math.abs(f.num)}</span><span class="frac-den">${f.den}</span></span>`;
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randNonZero(min, max) {
+        let v = 0;
+        while (v === 0) v = randInt(min, max);
+        return v;
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function formatLinearTerm(a, b, variable = 'x') {
+        let termA = '';
+        if (a === 1) termA = variable;
+        else if (a === -1) termA = `-${variable}`;
+        else termA = `${a}${variable}`;
+
+        if (b === 0) return termA;
+        return b > 0 ? `${termA} + ${b}` : `${termA} - ${Math.abs(b)}`;
+      }
+
+      function formatFactor(root) {
+        if (root === 0) return 'x';
+        return root > 0 ? `(x - ${root})` : `(x + ${Math.abs(root)})`;
+      }
+
+      /* ==========================================================================
+         2. REPRESENTACIÓN Y NORMALIZACIÓN DE INTERVALOS EN ℝ
+         ========================================================================== */
+      // Un segmento es { left: number|-Infinity, leftClosed: boolean, right: number|Infinity, rightClosed: boolean, leftLabel?: string, rightLabel?: string }
+      function formatIntervalPlain(segments) {
+        if (!segments || segments.length === 0) return '∅';
+        if (
+          segments.length === 1 &&
+          segments[0].left === -Infinity &&
+          segments[0].right === Infinity
+        ) {
+          return '(-∞, +∞)';
+        }
+        return segments
+          .map((seg) => {
+            const lBracket = seg.leftClosed ? '[' : '(';
+            const rBracket = seg.rightClosed ? ']' : ')';
+            const lText = seg.left === -Infinity ? '-∞' : (seg.leftLabel || `${seg.left}`);
+            const rText = seg.right === Infinity ? '+∞' : (seg.rightLabel || `${seg.right}`);
+            return `${lBracket}${lText}, ${rText}${rBracket}`;
+          })
+          .join(' ∪ ');
+      }
+
+      function formatIntervalHTML(segments) {
+        if (!segments || segments.length === 0) return '∅';
+        if (
+          segments.length === 1 &&
+          segments[0].left === -Infinity &&
+          segments[0].right === Infinity
+        ) {
+          return '(-∞, +∞) = ℝ';
+        }
+        return segments
+          .map((seg) => {
+            const lBracket = seg.leftClosed ? '[' : '(';
+            const rBracket = seg.rightClosed ? ']' : ')';
+            const lText = seg.left === -Infinity ? '-∞' : (seg.leftHTML || seg.leftLabel || `${seg.left}`);
+            const rText = seg.right === Infinity ? '+∞' : (seg.rightHTML || seg.rightLabel || `${seg.right}`);
+            return `${lBracket}${lText}, ${rText}${rBracket}`;
+          })
+          .join(' ∪ ');
+      }
+
+      // Parser robusto para respuestas escritas por el estudiante
+      function parseNumberToken(tok) {
+        const s = tok.trim().replace(/\s+/g, '');
+        if (s === '-∞' || s === '-inf' || s === '-infinity') return -Infinity;
+        if (s === '+∞' || s === '∞' || s === 'inf' || s === '+inf' || s === 'infinity') return Infinity;
+        if (/^[+-]?\d+\/[+-]?\d+$/.test(s)) {
+          const [n, d] = s.split('/').map(Number);
+          if (d === 0) return NaN;
+          return n / d;
+        }
+        if (/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(s)) {
+          return parseFloat(s);
+        }
+        return NaN;
+      }
+
+      function parseUserInterval(raw) {
+        if (!raw || typeof raw !== 'string') return null;
+        let cleaned = raw.trim();
+        if (!cleaned) return null;
+
+        // Casos especiales: vacío o todos los reales
+        const upper = cleaned.toUpperCase().replace(/\s+/g, '');
+        if (upper === '∅' || upper === '{}' || upper === 'VACIO' || upper === 'VACÍO') {
+          return [];
+        }
+        if (upper === 'ℝ' || upper === 'R' || upper === 'REALES') {
+          return [{ left: -Infinity, leftClosed: false, right: Infinity, rightClosed: false }];
+        }
+
+        // Normalizar símbolos de unión
+        cleaned = cleaned.replace(/\s+(U|u|o|O)\s+/g, ' ∪ ').replace(/U/g, '∪');
+        const parts = cleaned.split('∪').map((p) => p.trim()).filter(Boolean);
+        if (parts.length === 0) return null;
+
+        const segments = [];
+        for (const part of parts) {
+          const match = part.match(/^([\(\[])\s*([^,;]+)\s*[,;]\s*([^\]\)]+)\s*([\)\]])$/);
+          if (!match) return null;
+          const leftClosed = match[1] === '[';
+          const rightClosed = match[4] === ']';
+          const leftVal = parseNumberToken(match[2]);
+          const rightVal = parseNumberToken(match[3]);
+
+          if (Number.isNaN(leftVal) || Number.isNaN(rightVal)) return null;
+          if (leftVal === -Infinity && leftClosed) return null; // [-∞ no es válido
+          if (rightVal === Infinity && rightClosed) return null; // +∞] no es válido
+          if (leftVal > rightVal) return null;
+          if (leftVal === rightVal && !(leftClosed && rightClosed)) return null;
+
+          segments.push({ left: leftVal, leftClosed, right: rightVal, rightClosed });
+        }
+
+        // Ordenar segmentos de izquierda a derecha
+        segments.sort((a, b) => a.left - b.left);
+        return segments;
+      }
+
+      function compareIntervalSets(userSegs, targetSegs) {
+        if (!userSegs || !targetSegs) return false;
+        if (userSegs.length !== targetSegs.length) return false;
+        const EPS = 1e-4;
+        for (let i = 0; i < targetSegs.length; i++) {
+          const u = userSegs[i];
+          const t = targetSegs[i];
+          if (u.leftClosed !== t.leftClosed || u.rightClosed !== t.rightClosed) return false;
+          if (u.left === -Infinity || t.left === -Infinity) {
+            if (u.left !== t.left) return false;
+          } else if (Math.abs(u.left - t.left) > EPS) {
+            return false;
+          }
+          if (u.right === Infinity || t.right === Infinity) {
+            if (u.right !== t.right) return false;
+          } else if (Math.abs(u.right - t.right) > EPS) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      /* ==========================================================================
+         3. GENERADORES POR NIVEL (1: LINEAL, 2: CUADRÁTICA, 3: RACIONAL, 4: ABS)
+         ========================================================================== */
+      const INEQ_SIGNS = ['<', '≤', '>', '≥'];
+
+      function flipSign(s) {
+        return { '<': '>', '≤': '≥', '>': '<', '≥': '≤' }[s];
+      }
+
+      function isStrictSign(s) {
+        return s === '<' || s === '>';
+      }
+
+      function buildRayFromSign(frac, sign) {
+        const closed = !isStrictSign(sign);
+        const label = fracToPlain(frac);
+        const html = fracToHTML(frac);
+        if (sign === '<' || sign === '≤') {
+          return [{
+            left: -Infinity,
+            leftClosed: false,
+            right: frac.val,
+            rightClosed: closed,
+            rightLabel: label,
+            rightHTML: html
+          }];
+        } else {
+          return [{
+            left: frac.val,
+            leftClosed: closed,
+            right: Infinity,
+            rightClosed: false,
+            leftLabel: label,
+            leftHTML: html
+          }];
+        }
+      }
+
+      // --- NIVEL 1: INECUACIONES LINEALES (SIMPLES CON NEGATIVO Y DOBLES) ---
+      function generateLinearProblem() {
+        const isDouble = Math.random() < 0.42;
+
+        if (!isDouble) {
+          // ax + b (sign) cx + d, garantizando (a - c) < 0 en 65% de los casos para practicar cambio de sentido
+          const forceNegative = Math.random() < 0.65;
+          let a = randNonZero(-8, 8);
+          let c = randNonZero(-8, 8);
+          while (a === c || (forceNegative && a - c > 0)) {
+            a = randNonZero(-8, 8);
+            c = randNonZero(-8, 8);
+          }
+
+          const coef = a - c; // coeficiente neto de x
+          const xTarget = randInt(-6, 6);
+          const b = randInt(-12, 12);
+          // Hacer que d - b sea múltiplo de coef la mayoría de veces, o fracción limpia
+          const mult = Math.random() < 0.75 ? coef * xTarget : randNonZero(-15, 15);
+          const d = b + mult;
+
+          const sign = pickRandom(INEQ_SIGNS);
+          const finalSign = coef < 0 ? flipSign(sign) : sign;
+          const rhs = d - b;
+          const crit = makeFrac(rhs, coef);
+
+          const solution = buildRayFromSign(crit, finalSign);
+
+          // Distractores inteligentes
+          const wrongNoFlip = buildRayFromSign(crit, sign);
+          const wrongBracket = buildRayFromSign(crit, flipSign(finalSign) === '<' ? '≤' : (finalSign === '<' ? '≤' : '<'));
+          const negCrit = makeFrac(-crit.num, crit.den);
+          const wrongSignVal = buildRayFromSign(negCrit, finalSign);
+
+          const leftStr = formatLinearTerm(a, b);
+          const rightStr = formatLinearTerm(c, d);
+
+          const steps = [
+            `Agrupamos los términos con <span class="math-expr font-semibold">x</span> en el lado izquierdo y las constantes en el derecho:<br>
+             <span class="math-expr font-semibold">${a}x - (${c}x) ${sign} ${d} - (${b})</span>`,
+            `Simplificamos ambos lados de la desigualdad:<br>
+             <span class="math-expr font-semibold">${coef}x ${sign} ${rhs}</span>`,
+            coef < 0
+              ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+                   <strong>¡Atención al signo negativo!</strong> Como dividimos entre <span class="math-expr font-bold">${coef} &lt; 0</span>, el sentido de la desigualdad cambia de <span class="math-expr font-bold">${sign}</span> a <span class="math-expr font-bold">${finalSign}</span>.
+                 </div>`
+              : `Dividimos ambos lados entre <span class="math-expr font-semibold">${coef} &gt; 0</span> (el sentido <span class="math-expr font-semibold">${sign}</span> se conserva).`,
+            `Despejamos <span class="math-expr font-semibold">x</span>:<br>
+             <span class="math-expr font-bold text-brand-700">x ${finalSign} ${fracToHTML(crit)}</span>`,
+            `En notación de intervalo, el conjunto solución es:<br>
+             <span class="math-expr font-bold text-emerald-700 text-base">S = ${formatIntervalHTML(solution)}</span>`
+          ];
+
+          return {
+            level: 1,
+            levelName: 'Nivel 1 • Lineal',
+            displayHTML: `${leftStr} ${sign} ${rightStr}`,
+            hint: coef < 0 ? 'Observa el signo resultante del coeficiente de x al agrupar.' : 'Agrupa términos semejantes y despeja x.',
+            solution,
+            distractors: [
+              { segs: wrongNoFlip, reason: 'Olvidaste invertir el sentido de la desigualdad al dividir por un número negativo.' },
+              { segs: wrongSignVal, reason: 'Error de signo al despejar la constante hacia el otro miembro.' },
+              { segs: wrongBracket, reason: 'Confundiste extremo abierto ( ) con extremo cerrado [ ].' }
+            ],
+            steps
+          };
+        } else {
+          // Inecuación doble: L < mx + b ≤ R
+          const m = pickRandom([-3, -2, 2, 3, 4]);
+          const x1 = randInt(-5, 2);
+          const x2 = x1 + randInt(2, 6);
+          const b = randInt(-8, 8);
+
+          let bound1 = m * x1 + b;
+          let bound2 = m * x2 + b;
+          const s1 = pickRandom(['<', '≤']);
+          const s2 = pickRandom(['<', '≤']);
+
+          let leftNum, rightNum, leftSign, rightSign, lowVal, highVal, lowClosed, highClosed;
+          if (m > 0) {
+            leftNum = bound1;
+            rightNum = bound2;
+            leftSign = s1;
+            rightSign = s2;
+            lowVal = x1;
+            highVal = x2;
+            lowClosed = s1 === '≤';
+            highClosed = s2 === '≤';
+          } else {
+            // m < 0: bound2 < bound1
+            leftNum = bound2;
+            rightNum = bound1;
+            leftSign = s1;
+            rightSign = s2;
+            lowVal = x1;
+            highVal = x2;
+            lowClosed = s2 === '≤';
+            highClosed = s1 === '≤';
+          }
+
+          const solution = [{
+            left: lowVal,
+            leftClosed: lowClosed,
+            right: highVal,
+            rightClosed: highClosed,
+            leftLabel: `${lowVal}`,
+            rightLabel: `${highVal}`
+          }];
+
+          // Distractores
+          const d1 = [{ left: lowVal, leftClosed: !lowClosed, right: highVal, rightClosed: !highClosed }];
+          const d2 = [{ left: -highVal, leftClosed: lowClosed, right: -lowVal, rightClosed: highClosed }];
+          const d3 = [
+            { left: -Infinity, leftClosed: false, right: lowVal, rightClosed: lowClosed },
+            { left: highVal, leftClosed: highClosed, right: Infinity, rightClosed: false }
+          ];
+
+          const midExpr = formatLinearTerm(m, b);
+          const steps = [
+            `Tenemos una desigualdad simultánea en tres partes:<br>
+             <span class="math-expr font-semibold">${leftNum} ${leftSign} ${midExpr} ${rightSign} ${rightNum}</span>`,
+            `Restamos <span class="math-expr font-semibold">${b}</span> en los tres miembros para aislar <span class="math-expr font-semibold">${m}x</span>:<br>
+             <span class="math-expr font-semibold">${leftNum - b} ${leftSign} ${m}x ${rightSign} ${rightNum - b}</span>`,
+            m < 0
+              ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+                   Dividimos los tres miembros entre <span class="math-expr font-bold">${m} &lt; 0</span>, por lo que <strong>ambos signos se invierten</strong>:<br>
+                   <span class="math-expr font-bold">${highVal} ${flipSign(leftSign)} x ${flipSign(rightSign)} ${lowVal}</span> &nbsp;⇔&nbsp; <span class="math-expr font-bold">${lowVal} ${lowClosed ? '≤' : '&lt;'} x ${highClosed ? '≤' : '&lt;'} ${highVal}</span>
+                 </div>`
+              : `Dividimos los tres miembros entre <span class="math-expr font-semibold">${m} &gt; 0</span>:<br>
+                 <span class="math-expr font-bold">${lowVal} ${leftSign} x ${rightSign} ${highVal}</span>`,
+            `El intervalo acotado resultante es:<br>
+             <span class="math-expr font-bold text-emerald-700 text-base">S = ${formatIntervalHTML(solution)}</span>`
+          ];
+
+          return {
+            level: 1,
+            levelName: 'Nivel 1 • Lineal Doble',
+            displayHTML: `${leftNum} ${leftSign} ${midExpr} ${rightSign} ${rightNum}`,
+            hint: 'Aplica la misma operación en los tres miembros de la desigualdad.',
+            solution,
+            distractors: [
+              { segs: d1, reason: 'Revisa qué extremos llevan corchete [ ] (≤, ≥) y cuáles paréntesis ( ) (<, >).' },
+              { segs: d2, reason: 'Error de signo al despejar los extremos.' },
+              { segs: d3, reason: 'Una desigualdad doble acotada representa intersección (un solo intervalo), no unión.' }
+            ],
+            steps
+          };
+        }
+      }
+
+      // --- NIVEL 2: INECUACIONES CUADRÁTICAS Y POLINÓMICAS ---
+      function generateQuadraticProblem() {
+        let r1 = randInt(-6, 5);
+        let r2 = randInt(-5, 6);
+        while (r1 === r2) r2 = randInt(-5, 6);
+        if (r1 > r2) [r1, r2] = [r2, r1];
+
+        const sign = pickRandom(INEQ_SIGNS);
+        const closed = !isStrictSign(sign);
+        const expanded = Math.random() < 0.7;
+
+        // (x - r1)(x - r2) = x^2 - (r1 + r2)x + r1*r2
+        const B = -(r1 + r2);
+        const C = r1 * r2;
+
+        let polyHTML = '';
+        if (expanded) {
+          let str = 'x<sup>2</sup>';
+          if (B !== 0) {
+            str += B > 0 ? (B === 1 ? ' + x' : ` + ${B}x`) : (B === -1 ? ' - x' : ` - ${Math.abs(B)}x`);
+          }
+          if (C !== 0) {
+            str += C > 0 ? ` + ${C}` : ` - ${Math.abs(C)}`;
+          }
+          polyHTML = `${str} ${sign} 0`;
+        } else {
+          polyHTML = `${formatFactor(r1)}${formatFactor(r2)} ${sign} 0`;
+        }
+
+        // Con coeficiente principal positivo (+1):
+        // > 0 o ≥ 0 => (-∞, r1) U (r2, +∞)
+        // < 0 o ≤ 0 => (r1, r2)
+        const isOutside = sign === '>' || sign === '≥';
+        let solution;
+        if (isOutside) {
+          solution = [
+            { left: -Infinity, leftClosed: false, right: r1, rightClosed: closed },
+            { left: r2, leftClosed: closed, right: Infinity, rightClosed: false }
+          ];
+        } else {
+          solution = [
+            { left: r1, leftClosed: closed, right: r2, rightClosed: closed }
+          ];
+        }
+
+        // Distractores comunes
+        const oppositeZone = !isOutside
+          ? [
+              { left: -Infinity, leftClosed: false, right: r1, rightClosed: closed },
+              { left: r2, leftClosed: closed, right: Infinity, rightClosed: false }
+            ]
+          : [{ left: r1, leftClosed: closed, right: r2, rightClosed: closed }];
+
+        const wrongBrackets = isOutside
+          ? [
+              { left: -Infinity, leftClosed: false, right: r1, rightClosed: !closed },
+              { left: r2, leftClosed: !closed, right: Infinity, rightClosed: false }
+            ]
+          : [{ left: r1, leftClosed: !closed, right: r2, rightClosed: !closed }];
+
+        const wrongRootsSign = isOutside
+          ? [
+              { left: -Infinity, leftClosed: false, right: -r2, rightClosed: closed },
+              { left: -r1, leftClosed: closed, right: Infinity, rightClosed: false }
+            ]
+          : [{ left: -r2, leftClosed: closed, right: -r1, rightClosed: closed }];
+
+        const steps = [
+          expanded
+            ? `Factorizamos el trinomio cuadrático buscando dos números que sumados den <span class="math-expr font-semibold">${B}</span> y multiplicados den <span class="math-expr font-semibold">${C}</span>:<br>
+               <span class="math-expr font-bold">${formatFactor(r1)}${formatFactor(r2)} ${sign} 0</span>`
+            : `La expresión ya está factorizada:<br>
+               <span class="math-expr font-bold">${formatFactor(r1)}${formatFactor(r2)} ${sign} 0</span>`,
+          `Identificamos los <strong>puntos críticos</strong> igualando cada factor a cero:<br>
+           <span class="math-expr font-semibold">x<sub>1</sub> = ${r1}</span> &nbsp;y&nbsp; <span class="math-expr font-semibold">x<sub>2</sub> = ${r2}</span>`,
+          `Construimos la <strong>tabla de signos (método del cementerio)</strong> evaluando en los tres intervalos:<br>
+           <div class="mt-2 overflow-x-auto">
+             <table class="w-full text-xs font-mono border border-slate-200 text-center">
+               <thead class="bg-slate-100 text-slate-700">
+                 <tr>
+                   <th class="p-1.5 border">Intervalo</th>
+                   <th class="p-1.5 border">(-∞, ${r1})</th>
+                   <th class="p-1.5 border">(${r1}, ${r2})</th>
+                   <th class="p-1.5 border">(${r2}, +∞)</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 <tr>
+                   <td class="p-1.5 border font-sans font-semibold">Signo del producto</td>
+                   <td class="p-1.5 border text-emerald-700 font-bold">( - )( - ) = +</td>
+                   <td class="p-1.5 border text-rose-700 font-bold">( + )( - ) = -</td>
+                   <td class="p-1.5 border text-emerald-700 font-bold">( + )( + ) = +</td>
+                 </tr>
+               </tbody>
+             </table>
+           </div>`,
+          isOutside
+            ? `Como buscamos donde el producto es <strong>${sign === '≥' ? 'positivo o cero (≥ 0)' : 'estrictamente positivo (> 0)'}</strong>, tomamos las zonas con signo <span class="font-bold text-emerald-700">+</span>.`
+            : `Como buscamos donde el producto es <strong>${sign === '≤' ? 'negativo o cero (≤ 0)' : 'estrictamente negativo (< 0)'}</strong>, tomamos la zona central con signo <span class="font-bold text-rose-700">-</span>.`,
+          `Conjunto solución:<br>
+           <span class="math-expr font-bold text-emerald-700 text-base">S = ${formatIntervalHTML(solution)}</span>`
+        ];
+
+        return {
+          level: 2,
+          levelName: 'Nivel 2 • Cuadrática',
+          displayHTML: polyHTML,
+          hint: 'Factoriza, halla los puntos críticos y analiza los signos en cada intervalo.',
+          solution,
+          distractors: [
+            { segs: oppositeZone, reason: 'Elegiste los intervalos con el signo opuesto al pedido por la desigualdad.' },
+            { segs: wrongBrackets, reason: 'Revisa si los puntos críticos se incluyen [ ] o se excluyen ( ).' },
+            { segs: wrongRootsSign, reason: 'Recuerda cambiar el signo al despejar las raíces de (x - r) = 0.' }
+          ],
+          steps
+        };
+      }
+
+      // --- NIVEL 3: INECUACIONES RACIONALES ---
+      function generateRationalProblem() {
+        // (x - numRoot) / (x - denRoot) (sign) 0
+        let numRoot = randInt(-6, 6);
+        let denRoot = randInt(-6, 6);
+        while (numRoot === denRoot) denRoot = randInt(-6, 6);
+
+        // Priorizar ≥ y ≤ para evaluar la restricción del denominador abierto
+        const sign = pickRandom(['≥', '≤', '>', '<', '≥', '≤']);
+        const numClosed = !isStrictSign(sign);
+        const denClosed = false; // ¡NUNCA se cierra el denominador!
+
+        const numExpr = numRoot === 0 ? 'x' : (numRoot > 0 ? `x - ${numRoot}` : `x + ${Math.abs(numRoot)}`);
+        const denExpr = denRoot === 0 ? 'x' : (denRoot > 0 ? `x - ${denRoot}` : `x + ${Math.abs(denRoot)}`);
+
+        const displayHTML = `
+          <span class="frac">
+            <span class="frac-num">${numExpr}</span>
+            <span class="frac-den">${denExpr}</span>
+          </span> ${sign} 0
+        `;
+
+        const leftCrit = Math.min(numRoot, denRoot);
+        const rightCrit = Math.max(numRoot, denRoot);
+        const leftIsClosed = leftCrit === numRoot ? numClosed : denClosed;
+        const rightIsClosed = rightCrit === numRoot ? numClosed : denClosed;
+
+        const isOutside = sign === '>' || sign === '≥';
+        let solution;
+        if (isOutside) {
+          solution = [
+            { left: -Infinity, leftClosed: false, right: leftCrit, rightClosed: leftIsClosed },
+            { left: rightCrit, leftClosed: rightIsClosed, right: Infinity, rightClosed: false }
+          ];
+        } else {
+          solution = [
+            { left: leftCrit, leftClosed: leftIsClosed, right: rightCrit, rightClosed: rightIsClosed }
+          ];
+        }
+
+        // Distractor clásico #1: cerrar también el punto del denominador cuando hay ≥ o ≤
+        const trapClosedDen = isOutside
+          ? [
+              { left: -Infinity, leftClosed: false, right: leftCrit, rightClosed: true },
+              { left: rightCrit, leftClosed: true, right: Infinity, rightClosed: false }
+            ]
+          : [{ left: leftCrit, leftClosed: true, right: rightCrit, rightClosed: true }];
+
+        // Distractor #2: zona opuesta
+        const trapOpposite = !isOutside
+          ? [
+              { left: -Infinity, leftClosed: false, right: leftCrit, rightClosed: leftIsClosed },
+              { left: rightCrit, leftClosed: rightIsClosed, right: Infinity, rightClosed: false }
+            ]
+          : [{ left: leftCrit, leftClosed: leftIsClosed, right: rightCrit, rightClosed: rightIsClosed }];
+
+        // Distractor #3: invertir qué extremo es cerrado
+        const trapSwappedBracket = isOutside
+          ? [
+              { left: -Infinity, leftClosed: false, right: leftCrit, rightClosed: !leftIsClosed },
+              { left: rightCrit, leftClosed: !rightIsClosed, right: Infinity, rightClosed: false }
+            ]
+          : [{ left: leftCrit, leftClosed: !leftIsClosed, right: rightCrit, rightClosed: !rightIsClosed }];
+
+        const distractors = [];
+        if (numClosed) {
+          distractors.push({
+            segs: trapClosedDen,
+            reason: `¡Cuidado! Incluiste x = ${denRoot}, pero ese valor anula el denominador (${denExpr} = 0). El denominador siempre lleva paréntesis abierto ( ).`
+          });
+        } else {
+          distractors.push({
+            segs: trapSwappedBracket,
+            reason: 'Para desigualdades estrictas (<, >), ambos puntos críticos deben ir abiertos ( ).'
+          });
+        }
+        distractors.push({
+          segs: trapOpposite,
+          reason: 'Seleccionaste los intervalos con signo contrario al indicado por la desigualdad.'
+        });
+        if (numClosed) {
+          distractors.push({
+            segs: trapSwappedBracket,
+            reason: `Confundiste cuál extremo va cerrado: el numerador (x = ${numRoot}) sí se incluye, pero el denominador (x = ${denRoot}) queda abierto.`
+          });
+        }
+
+        const steps = [
+          `Identificamos los puntos críticos del numerador y del denominador:<br>
+           • Cero del numerador: <span class="math-expr font-semibold">${numExpr} = 0 ⇒ x = ${numRoot}</span> ${numClosed ? '(se incluye con <span class="math-expr">[ ]</span>)' : '(abierto <span class="math-expr">( )</span>)'}<br>
+           • Restricción de dominio (denominador): <span class="math-expr font-bold text-rose-700">${denExpr} ≠ 0 ⇒ x ≠ ${denRoot}</span> (<strong>siempre abierto <span class="math-expr">( )</span></strong>)`,
+          `Ordenamos los puntos críticos en la recta real: <span class="math-expr font-semibold">${leftCrit}</span> y <span class="math-expr font-semibold">${rightCrit}</span>.`,
+          `Analizamos el signo del cociente en cada intervalo:<br>
+           • En <span class="math-expr">(-∞, ${leftCrit})</span>: cociente <span class="font-bold text-emerald-700">+</span><br>
+           • En <span class="math-expr">(${leftCrit}, ${rightCrit})</span>: cociente <span class="font-bold text-rose-700">-</span><br>
+           • En <span class="math-expr">(${rightCrit}, +∞)</span>: cociente <span class="font-bold text-emerald-700">+</span>`,
+          `Seleccionamos los intervalos donde la fracción es <strong>${sign} 0</strong> respetando que <span class="math-expr font-semibold">x ≠ ${denRoot}</span>:<br>
+           <span class="math-expr font-bold text-emerald-700 text-base">S = ${formatIntervalHTML(solution)}</span>`
+        ];
+
+        return {
+          level: 3,
+          levelName: 'Nivel 3 • Racional',
+          displayHTML,
+          hint: `Recuerda: el denominador (${denExpr}) nunca puede ser cero.`,
+          solution,
+          distractors,
+          steps
+        };
+      }
+
+      // --- NIVEL 4: INECUACIONES CON VALOR ABSOLUTO ---
+      function generateAbsProblem() {
+        // |ax + b| (sign) c, con c > 0
+        const a = pickRandom([1, 1, 2, 3, -2]);
+        const b = randInt(-7, 7);
+        const c = randInt(2, 9);
+        const sign = pickRandom(INEQ_SIGNS);
+        const closed = !isStrictSign(sign);
+
+        // Resolver -c < ax + b < c  o  ax + b < -c  U  ax + b > c
+        // Puntos críticos: (-c - b)/a  y  (c - b)/a
+        const f1 = makeFrac(-c - b, a);
+        const f2 = makeFrac(c - b, a);
+        const lowF = f1.val < f2.val ? f1 : f2;
+        const highF = f1.val < f2.val ? f2 : f1;
+
+        const isLess = sign === '<' || sign === '≤';
+        let solution;
+        if (isLess) {
+          solution = [{
+            left: lowF.val,
+            leftClosed: closed,
+            right: highF.val,
+            rightClosed: closed,
+            leftLabel: fracToPlain(lowF),
+            rightLabel: fracToPlain(highF),
+            leftHTML: fracToHTML(lowF),
+            rightHTML: fracToHTML(highF)
+          }];
+        } else {
+          solution = [
+            {
+              left: -Infinity,
+              leftClosed: false,
+              right: lowF.val,
+              rightClosed: closed,
+              rightLabel: fracToPlain(lowF),
+              rightHTML: fracToHTML(lowF)
+            },
+            {
+              left: highF.val,
+              leftClosed: closed,
+              right: Infinity,
+              rightClosed: false,
+              leftLabel: fracToPlain(highF),
+              leftHTML: fracToHTML(highF)
+            }
+          ];
+        }
+
+        // Distractor 1: confundir intersección (<) con unión (>)
+        const trapUnionVsInter = !isLess
+          ? [{
+              left: lowF.val,
+              leftClosed: closed,
+              right: highF.val,
+              rightClosed: closed,
+              leftLabel: fracToPlain(lowF),
+              rightLabel: fracToPlain(highF),
+              leftHTML: fracToHTML(lowF),
+              rightHTML: fracToHTML(highF)
+            }]
+          : [
+              { left: -Infinity, leftClosed: false, right: lowF.val, rightClosed: closed, rightLabel: fracToPlain(lowF), rightHTML: fracToHTML(lowF) },
+              { left: highF.val, leftClosed: closed, right: Infinity, rightClosed: false, leftLabel: fracToPlain(highF), leftHTML: fracToHTML(highF) }
+            ];
+
+        // Distractor 2: olvidar el caso negativo (solo resolver ax + b (sign) c)
+        const singleRay = buildRayFromSign(a > 0 ? highF : lowF, a > 0 ? sign : flipSign(sign));
+
+        // Distractor 3: corchetes/paréntesis invertidos
+        const trapBrackets = isLess
+          ? [{ left: lowF.val, leftClosed: !closed, right: highF.val, rightClosed: !closed, leftLabel: fracToPlain(lowF), rightLabel: fracToPlain(highF), leftHTML: fracToHTML(lowF), rightHTML: fracToHTML(highF) }]
+          : [
+              { left: -Infinity, leftClosed: false, right: lowF.val, rightClosed: !closed, rightLabel: fracToPlain(lowF), rightHTML: fracToHTML(lowF) },
+              { left: highF.val, leftClosed: !closed, right: Infinity, rightClosed: false, leftLabel: fracToPlain(highF), leftHTML: fracToHTML(highF) }
+            ];
+
+        const innerExpr = formatLinearTerm(a, b);
+        const steps = isLess
+          ? [
+              `Aplicamos la propiedad del valor absoluto para <strong>menor que</strong> (<span class="math-expr">|u| ${sign} c ⇔ -c ${sign} u ${sign} c</span>):<br>
+               <span class="math-expr font-semibold">-${c} ${sign} ${innerExpr} ${sign} ${c}</span>`,
+              `Restamos <span class="math-expr font-semibold">${b}</span> en los tres miembros:<br>
+               <span class="math-expr font-semibold">${-c - b} ${sign} ${a === 1 ? 'x' : a + 'x'} ${sign} ${c - b}</span>`,
+              `Dividimos entre <span class="math-expr font-semibold">${a}</span> ${a < 0 ? '(invirtiendo los signos por ser negativo)' : ''}:<br>
+               <span class="math-expr font-bold text-brand-700">${fracToHTML(lowF)} ${sign} x ${sign} ${fracToHTML(highF)}</span>`,
+              `Como es una intersección simultánea, el conjunto solución es:<br>
+               <span class="math-expr font-bold text-emerald-700 text-base">S = ${formatIntervalHTML(solution)}</span>`
+            ]
+          : [
+              `Aplicamos la propiedad del valor absoluto para <strong>mayor que</strong> (<span class="math-expr">|u| ${sign} c ⇔ u ${sign === '≥' ? '≤' : '&lt;'} -c &nbsp;o&nbsp; u ${sign} c</span>):<br>
+               <strong>Caso 1:</strong> <span class="math-expr font-semibold">${innerExpr} ${sign === '≥' ? '≤' : '&lt;'} -${c}</span> &nbsp;&nbsp;|&nbsp;&nbsp; <strong>Caso 2:</strong> <span class="math-expr font-semibold">${innerExpr} ${sign} ${c}</span>`,
+              `Despejamos <span class="math-expr font-semibold">x</span> en cada desigualdad por separado:<br>
+               • De Caso 1: <span class="math-expr font-semibold">x ${a > 0 ? (sign === '≥' ? '≤' : '&lt;') : sign} ${fracToHTML(f1)}</span><br>
+               • De Caso 2: <span class="math-expr font-semibold">x ${a > 0 ? sign : (sign === '≥' ? '≤' : '&lt;')} ${fracToHTML(f2)}</span>`,
+              `Unimos ambos intervalos resultantes:<br>
+               <span class="math-expr font-bold text-emerald-700 text-base">S = ${formatIntervalHTML(solution)}</span>`
+            ];
+
+        return {
+          level: 4,
+          levelName: 'Nivel 4 • Valor Absoluto',
+          displayHTML: `|${innerExpr}| ${sign} ${c}`,
+          hint: isLess ? 'Recuerda: |u| < c equivale a una intersección (-c < u < c).' : 'Recuerda: |u| > c equivale a una unión de dos colas.',
+          solution,
+          distractors: [
+            {
+              segs: trapUnionVsInter,
+              reason: isLess
+                ? 'Confundiste |u| < c (intersección, intervalo central) con |u| > c (unión de extremos).'
+                : 'Confundiste |u| > c (unión de extremos) con |u| < c (intervalo central).'
+            },
+            {
+              segs: singleRay,
+              reason: 'Solo resolviste la rama positiva y olvidaste la rama negativa (-c).'
+            },
+            {
+              segs: trapBrackets,
+              reason: 'Verifica si el signo de desigualdad incluye [ ] o excluye ( ) los extremos.'
+            }
+          ],
+          steps
+        };
+      }
+
+      /* ==========================================================================
+         4. RENDERIZADO DE LA RECTA NUMÉRICA INTERACTIVA (SVG)
+         ========================================================================== */
+      function renderNumberLineSVG(segments) {
+        const svg = document.getElementById('number-line-svg');
+        const width = 700;
+        const height = 135;
+        const axisY = 72;
+        const padLeft = 58;
+        const padRight = 58;
+        const plotWidth = width - padLeft - padRight;
+
+        // Recolectar todos los puntos finitos
+        const finitePoints = [];
+        (segments || []).forEach((s) => {
+          if (Number.isFinite(s.left)) finitePoints.push({ val: s.left, label: s.leftLabel || `${s.left}` });
+          if (Number.isFinite(s.right)) finitePoints.push({ val: s.right, label: s.rightLabel || `${s.right}` });
+        });
+
+        // Determinar escala visual en X
+        let minVal = -5;
+        let maxVal = 5;
+        if (finitePoints.length > 0) {
+          const vals = finitePoints.map((p) => p.val);
+          const lo = Math.min(...vals, 0);
+          const hi = Math.max(...vals, 0);
+          const span = Math.max(hi - lo, 2);
+          minVal = Math.floor(lo - span * 0.35);
+          maxVal = Math.ceil(hi + span * 0.35);
+          if (maxVal - minVal < 4) {
+            minVal -= 2;
+            maxVal += 2;
+          }
+        }
+
+        const toX = (v) => {
+          if (v === -Infinity) return padLeft - 24;
+          if (v === Infinity) return width - padRight + 24;
+          return padLeft + ((v - minVal) / (maxVal - minVal)) * plotWidth;
+        };
+
+        let svgHTML = `
+          <defs>
+            <marker id="arrow-right" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748b"/>
+            </marker>
+            <marker id="arrow-left" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 8 1.5 L 0 5 L 8 8.5 z" fill="#64748b"/>
+            </marker>
+            <marker id="sol-arrow-right" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#4f46e5"/>
+            </marker>
+            <marker id="sol-arrow-left" viewBox="0 0 10 10" refX="3" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 8 1.5 L 0 5 L 8 8.5 z" fill="#4f46e5"/>
+            </marker>
+          </defs>
+        `;
+
+        // Eje principal de los números reales
+        svgHTML += `
+          <line x1="${padLeft - 26}" y1="${axisY}" x2="${width - padRight + 26}" y2="${axisY}"
+                stroke="#94a3b8" stroke-width="2" marker-start="url(#arrow-left)" marker-end="url(#arrow-right)" />
+          <text x="${padLeft - 38}" y="${axisY + 4}" font-family="JetBrains Mono, monospace" font-size="12" fill="#64748b" font-weight="600">-∞</text>
+          <text x="${width - padRight + 32}" y="${axisY + 4}" font-family="JetBrains Mono, monospace" font-size="12" fill="#64748b" font-weight="600">+∞</text>
+        `;
+
+        // Marcas enteras de referencia
+        const step = Math.max(1, Math.ceil((maxVal - minVal) / 12));
+        for (let tick = minVal; tick <= maxVal; tick += step) {
+          const tx = toX(tick);
+          const isZero = tick === 0;
+          svgHTML += `
+            <line x1="${tx}" y1="${axisY - (isZero ? 8 : 5)}" x2="${tx}" y2="${axisY + (isZero ? 8 : 5)}"
+                  stroke="${isZero ? '#475569' : '#cbd5e1'}" stroke-width="${isZero ? 2 : 1.5}" />
+            <text x="${tx}" y="${axisY + 23}" text-anchor="middle" font-family="JetBrains Mono, monospace"
+                  font-size="11" fill="${isZero ? '#334155' : '#94a3b8'}" font-weight="${isZero ? '700' : '500'}">${tick}</text>
+          `;
+        }
+
+        // Si conjunto vacío
+        if (!segments || segments.length === 0) {
+          svgHTML += `
+            <text x="${width / 2}" y="${axisY - 22}" text-anchor="middle" font-family="Inter, sans-serif"
+                  font-size="13" fill="#e11d48" font-weight="700">Conjunto Vacío (∅) — Ningún número real satisface la desigualdad</text>
+          `;
+          svg.innerHTML = svgHTML;
+          return;
+        }
+
+        // Dibujar intervalos solución
+        segments.forEach((seg) => {
+          const x1 = toX(seg.left);
+          const x2 = toX(seg.right);
+          const hasLeftInf = seg.left === -Infinity;
+          const hasRightInf = seg.right === Infinity;
+
+          // Sombreado de región superior
+          svgHTML += `
+            <rect x="${Math.min(x1, x2)}" y="${axisY - 14}" width="${Math.abs(x2 - x1)}" height="14"
+                  fill="#4f46e5" fill-opacity="0.16" rx="3" />
+          `;
+
+          // Línea gruesa solución
+          svgHTML += `
+            <line x1="${x1}" y1="${axisY}" x2="${x2}" y2="${axisY}"
+                  stroke="#4f46e5" stroke-width="5" stroke-linecap="round"
+                  ${hasLeftInf ? 'marker-start="url(#sol-arrow-left)"' : ''}
+                  ${hasRightInf ? 'marker-end="url(#sol-arrow-right)"' : ''} />
+          `;
+
+          // Extremo izquierdo finito
+          if (!hasLeftInf) {
+            const label = seg.leftLabel || `${seg.left}`;
+            svgHTML += `
+              <circle cx="${x1}" cy="${axisY}" r="6.5"
+                      fill="${seg.leftClosed ? '#4f46e5' : '#ffffff'}"
+                      stroke="#4f46e5" stroke-width="3" />
+              <rect x="${x1 - 24}" y="${axisY - 38}" width="48" height="20" rx="6" fill="#eef2ff" stroke="#c7d2fe" />
+              <text x="${x1}" y="${axisY - 24}" text-anchor="middle" font-family="JetBrains Mono, monospace"
+                    font-size="12" fill="#312e81" font-weight="700">${label}</text>
+            `;
+          }
+
+          // Extremo derecho finito
+          if (!hasRightInf) {
+            const label = seg.rightLabel || `${seg.right}`;
+            svgHTML += `
+              <circle cx="${x2}" cy="${axisY}" r="6.5"
+                      fill="${seg.rightClosed ? '#4f46e5' : '#ffffff'}"
+                      stroke="#4f46e5" stroke-width="3" />
+              <rect x="${x2 - 24}" y="${axisY - 38}" width="48" height="20" rx="6" fill="#eef2ff" stroke="#c7d2fe" />
+              <text x="${x2}" y="${axisY - 24}" text-anchor="middle" font-family="JetBrains Mono, monospace"
+                    font-size="12" fill="#312e81" font-weight="700">${label}</text>
+            `;
+          }
+        });
+
+        svg.innerHTML = svgHTML;
+      }
+
+      /* ==========================================================================
+         5. ESTADO DE LA APLICACIÓN Y CONTROLADOR DE UI
+         ========================================================================== */
+      const state = {
+        selectedLevel: 1,
+        inputMode: 'interval', // 'interval' | 'mc'
+        currentProblem: null,
+        problemCount: 0,
+        answeredCurrent: false,
+        stats: {
+          solved: 0,
+          correct: 0,
+          streak: 0,
+          byTopic: {
+            1: { solved: 0, correct: 0 },
+            2: { solved: 0, correct: 0 },
+            3: { solved: 0, correct: 0 },
+            4: { solved: 0, correct: 0 }
+          }
+        }
+      };
+
+      const LEVEL_DESCRIPTIONS = {
+        1: 'Despeje lineal, cambio de sentido con negativos y desigualdades simultáneas',
+        2: 'Factorización de trinomios y método de puntos críticos (tabla de signos)',
+        3: 'Cocientes algebraicos con restricción de dominio en el denominador (Q(x) ≠ 0)',
+        4: 'Desigualdades con valor absoluto: intersección (<, ≤) y unión (>, ≥)',
+        5: 'Simulacro aleatorio combinando los 4 temas de primer semestre'
+      };
+
+      const EXAM_TIPS = [
+        'Al multiplicar o dividir una inecuación por un número negativo, el sentido de la desigualdad SIEMPRE se invierte.',
+        'En inecuaciones racionales P(x)/Q(x) ≥ 0, el valor que anula el denominador nunca lleva corchete: siempre va abierto ( ).',
+        'Los símbolos -∞ y +∞ nunca son números reales, por lo tanto siempre llevan paréntesis abierto: (-∞, +∞).',
+        'Para |u| < c (con c > 0) obtienes un intervalo acotado (-c < u < c). Para |u| > c obtienes la unión de dos colas.',
+        'En inecuaciones cuadráticas, antes de construir la tabla de signos asegúrate de dejar cero en el lado derecho.'
+      ];
+
+      // Referencias DOM
+      const dom = {
+        levelTabs: document.querySelectorAll('.level-tab'),
+        levelSubtitle: document.getElementById('level-subtitle'),
+        problemBadge: document.getElementById('problem-badge'),
+        problemNumber: document.getElementById('problem-number'),
+        problemDisplay: document.getElementById('problem-display'),
+        problemHintTag: document.getElementById('problem-hint-tag'),
+        modeIntervalBtn: document.getElementById('mode-interval-btn'),
+        modeMcBtn: document.getElementById('mode-mc-btn'),
+        intervalSection: document.getElementById('interval-input-section'),
+        mcSection: document.getElementById('mc-input-section'),
+        mcGrid: document.getElementById('mc-options-grid'),
+        intervalInput: document.getElementById('interval-input'),
+        btnClearInput: document.getElementById('btn-clear-input'),
+        btnCheckInterval: document.getElementById('btn-check-interval'),
+        btnShowSteps: document.getElementById('btn-show-steps'),
+        btnNextProblem: document.getElementById('btn-next-problem'),
+        feedbackCard: document.getElementById('feedback-card'),
+        feedbackBanner: document.getElementById('feedback-banner'),
+        stepsCard: document.getElementById('steps-card'),
+        stepsContent: document.getElementById('steps-content'),
+        theoryDrawer: document.getElementById('theory-drawer'),
+        btnToggleGuide: document.getElementById('btn-toggle-guide'),
+        btnCloseGuide: document.getElementById('btn-close-guide'),
+        btnResetStats: document.getElementById('btn-reset-stats'),
+        examTipText: document.getElementById('exam-tip-text')
+      };
+
+      function generateProblemForSelectedLevel() {
+        const lvl = state.selectedLevel === 5 ? randInt(1, 4) : state.selectedLevel;
+        if (lvl === 1) return generateLinearProblem();
+        if (lvl === 2) return generateQuadraticProblem();
+        if (lvl === 3) return generateRationalProblem();
+        return generateAbsProblem();
+      }
+
+      function buildMultipleChoiceOptions(problem) {
+        const correctPlain = formatIntervalPlain(problem.solution);
+        const correctHTML = formatIntervalHTML(problem.solution);
+
+        const items = [
+          {
+            id: 'correct',
+            isCorrect: true,
+            plain: correctPlain,
+            html: correctHTML,
+            reason: ''
+          }
+        ];
+
+        const seen = new Set([correctPlain]);
+        for (const d of problem.distractors) {
+          const p = formatIntervalPlain(d.segs);
+          if (!seen.has(p)) {
+            seen.add(p);
+            items.push({
+              id: `d_${items.length}`,
+              isCorrect: false,
+              plain: p,
+              html: formatIntervalHTML(d.segs),
+              reason: d.reason
+            });
+          }
+        }
+
+        // Garantizar 4 opciones únicas
+        const fallbacks = [
+          { segs: [], reason: 'La inecuación sí tiene soluciones reales.' },
+          { segs: [{ left: -Infinity, leftClosed: false, right: Infinity, rightClosed: false }], reason: 'No todos los números reales cumplen la condición.' },
+          { segs: [{ left: 0, leftClosed: true, right: Infinity, rightClosed: false }], reason: 'Revisa los puntos críticos calculados.' }
+        ];
+        for (const fb of fallbacks) {
+          if (items.length >= 4) break;
+          const p = formatIntervalPlain(fb.segs);
+          if (!seen.has(p)) {
+            seen.add(p);
+            items.push({
+              id: `fb_${items.length}`,
+              isCorrect: false,
+              plain: p,
+              html: formatIntervalHTML(fb.segs),
+              reason: fb.reason
+            });
+          }
+        }
+
+        return shuffle(items.slice(0, 4));
+      }
+
+      function loadNewProblem() {
+        state.problemCount += 1;
+        state.answeredCurrent = false;
+        state.currentProblem = generateProblemForSelectedLevel();
+        state.currentProblem.mcOptions = buildMultipleChoiceOptions(state.currentProblem);
+
+        // Actualizar UI del enunciado
+        dom.problemBadge.textContent = state.currentProblem.levelName;
+        dom.problemNumber.textContent = `Ejercicio #${state.problemCount}`;
+        dom.problemDisplay.innerHTML = state.currentProblem.displayHTML;
+        dom.problemHintTag.innerHTML = `
+          <svg class="w-3.5 h-3.5 text-brand-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>${state.currentProblem.hint}</span>
+        `;
+
+        // Limpiar inputs y ocultar tarjetas previas
+        dom.intervalInput.value = '';
+        dom.intervalInput.disabled = false;
+        dom.btnCheckInterval.disabled = false;
+        dom.feedbackCard.classList.add('hidden');
+        dom.stepsCard.classList.add('hidden');
+
+        // Renderizar opciones múltiples
+        renderMCOptions();
+
+        // Actualizar tip rotativo
+        dom.examTipText.innerHTML = EXAM_TIPS[state.problemCount % EXAM_TIPS.length];
+
+        if (state.inputMode === 'interval') {
+          dom.intervalInput.focus();
+        }
+      }
+
+      function renderMCOptions() {
+        const opts = state.currentProblem.mcOptions;
+        dom.mcGrid.innerHTML = opts
+          .map(
+            (opt, idx) => `
+            <button type="button" data-opt-index="${idx}"
+              class="mc-option-btn math-expr text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 bg-white transition flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-sans font-bold text-xs flex items-center justify-center shrink-0">
+                  ${String.fromCharCode(65 + idx)}
+                </span>
+                <span class="font-bold text-sm sm:text-base text-slate-900">${opt.html}</span>
+              </div>
+              <span class="mc-status-icon text-sm"></span>
+            </button>
+          `
+          )
+          .join('');
+
+        document.querySelectorAll('.mc-option-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.answeredCurrent) return;
+            const idx = Number(btn.dataset.optIndex);
+            handleMCSelection(idx);
+          });
+        });
+      }
+
+      function showFeedback(isCorrect, customDiagnostic = '') {
+        const solHTML = formatIntervalHTML(state.currentProblem.solution);
+        dom.feedbackCard.classList.remove('hidden');
+
+        if (isCorrect) {
+          dom.feedbackBanner.className = 'px-6 py-4 flex items-start gap-3.5 bg-emerald-50 text-emerald-950';
+          dom.feedbackBanner.innerHTML = `
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-base text-emerald-900">¡Excelente! Conjunto solución correcto</h4>
+              <p class="text-sm text-emerald-800 mt-0.5">
+                Respuesta verificada: <span class="math-expr font-bold">S = ${solHTML}</span>
+              </p>
+            </div>
+          `;
+        } else {
+          dom.feedbackBanner.className = 'px-6 py-4 flex items-start gap-3.5 bg-rose-50 text-rose-950';
+          dom.feedbackBanner.innerHTML = `
+            <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-extrabold text-base text-rose-900">Revisa tu respuesta</h4>
+              ${customDiagnostic ? `<p class="text-sm font-medium text-amber-900 bg-amber-100/80 border border-amber-300 px-3 py-1.5 rounded-xl">${customDiagnostic}</p>` : ''}
+              <p class="text-sm text-rose-800">
+                El conjunto solución correcto es: <span class="math-expr font-bold text-slate-900">S = ${solHTML}</span>
+              </p>
+            </div>
+          `;
+        }
+
+        renderNumberLineSVG(state.currentProblem.solution);
+      }
+
+      function renderSteps() {
+        const steps = state.currentProblem.steps;
+        dom.stepsContent.innerHTML = steps
+          .map(
+            (st, i) => `
+            <div class="flex items-start gap-3.5 pb-3.5 ${i < steps.length - 1 ? 'border-b border-slate-100' : ''}">
+              <span class="w-6 h-6 rounded-full bg-brand-100 text-brand-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                ${i + 1}
+              </span>
+              <div class="flex-1">${st}</div>
+            </div>
+          `
+          )
+          .join('');
+        dom.stepsCard.classList.remove('hidden');
+      }
+
+      function recordAttempt(isCorrect) {
+        if (state.answeredCurrent) return;
+        state.answeredCurrent = true;
+        const topic = state.currentProblem.level;
+
+        state.stats.solved += 1;
+        state.stats.byTopic[topic].solved += 1;
+
+        if (isCorrect) {
+          state.stats.correct += 1;
+          state.stats.streak += 1;
+          state.stats.byTopic[topic].correct += 1;
+        } else {
+          state.stats.streak = 0;
+        }
+
+        updateStatsUI();
+      }
+
+      function updateStatsUI() {
+        const { solved, correct, streak, byTopic } = state.stats;
+        const acc = solved === 0 ? 0 : Math.round((correct / solved) * 100);
+
+        document.getElementById('stat-solved').textContent = solved;
+        document.getElementById('stat-accuracy').textContent = `${acc}%`;
+        document.getElementById('stat-streak').textContent = `${streak} 🔥`;
+
+        // Rango académico
+        const rankEl = document.getElementById('rank-badge');
+        if (solved === 0) rankEl.textContent = 'Iniciando';
+        else if (acc >= 85 && solved >= 5) rankEl.textContent = 'Listo para Parcial 🏆';
+        else if (acc >= 65) rankEl.textContent = 'Buen Ritmo 📈';
+        else rankEl.textContent = 'En Entrenamiento 💪';
+
+        for (let t = 1; t <= 4; t++) {
+          const ts = byTopic[t];
+          const pct = ts.solved === 0 ? 0 : Math.round((ts.correct / ts.solved) * 100);
+          document.getElementById(`topic-${t}-text`).textContent = `${ts.correct}/${ts.solved}`;
+          document.getElementById(`topic-${t}-bar`).style.width = `${pct}%`;
+        }
+      }
+
+      function handleIntervalSubmit() {
+        if (state.answeredCurrent) {
+          loadNewProblem();
+          return;
+        }
+
+        const raw = dom.intervalInput.value;
+        const parsed = parseUserInterval(raw);
+
+        if (parsed === null) {
+          // Notificación visual inline sin usar alert()
+          dom.feedbackCard.classList.remove('hidden');
+          dom.feedbackBanner.className = 'px-6 py-4 flex items-start gap-3.5 bg-amber-50 text-amber-950';
+          dom.feedbackBanner.innerHTML = `
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 font-bold">!</div>
+            <div>
+              <h4 class="font-bold text-sm text-amber-950">Formato de intervalo no reconocido</h4>
+              <p class="text-xs text-amber-800 mt-0.5">
+                Escribe un intervalo válido usando paréntesis o corchetes, por ejemplo: <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200">(-∞, 3]</code> o <code class="bg-white px-1.5 py-0.5 rounded border border-amber-200">(-2, 1) ∪ (4, +∞)</code>.
+              </p>
+            </div>
+          `;
+          dom.intervalInput.focus();
+          return;
+        }
+
+        const isCorrect = compareIntervalSets(parsed, state.currentProblem.solution);
+        let diagnostic = '';
+        if (!isCorrect) {
+          for (const d of state.currentProblem.distractors) {
+            if (compareIntervalSets(parsed, d.segs)) {
+              diagnostic = d.reason;
+              break;
+            }
+          }
+        }
+
+        recordAttempt(isCorrect);
+        dom.intervalInput.disabled = true;
+        showFeedback(isCorrect, diagnostic);
+        if (!isCorrect) renderSteps();
+      }
+
+      function handleMCSelection(selectedIndex) {
+        const opts = state.currentProblem.mcOptions;
+        const chosen = opts[selectedIndex];
+        const isCorrect = chosen.isCorrect;
+
+        recordAttempt(isCorrect);
+
+        document.querySelectorAll('.mc-option-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove('hover:border-brand-500', 'hover:bg-brand-50/40');
+          const opt = opts[idx];
+          const iconSpan = btn.querySelector('.mc-status-icon');
+
+          if (opt.isCorrect) {
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-emerald-500', 'bg-emerald-50');
+            iconSpan.textContent = '✓';
+            iconSpan.className = 'mc-status-icon font-bold text-emerald-700';
+          } else if (idx === selectedIndex && !isCorrect) {
+            btn.classList.remove('border-slate-200', 'bg-white');
+            btn.classList.add('border-rose-500', 'bg-rose-50');
+            iconSpan.textContent = '✕';
+            iconSpan.className = 'mc-status-icon font-bold text-rose-700';
+          } else {
+            btn.classList.add('opacity-60');
+          }
+        });
+
+        showFeedback(isCorrect, chosen.reason);
+        if (!isCorrect) renderSteps();
+      }
+
+      /* ==========================================================================
+         6. EVENTOS E INICIALIZACIÓN
+         ========================================================================== */
+      // Cambio de nivel
+      dom.levelTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const lvl = Number(tab.dataset.level);
+          state.selectedLevel = lvl;
+
+          dom.levelTabs.forEach((t) => {
+            t.classList.remove('border-brand-600', 'bg-brand-50/80', 'shadow-sm');
+            t.classList.add('border-slate-200', 'bg-white');
+          });
+          tab.classList.remove('border-slate-200', 'bg-white');
+          tab.classList.add('border-brand-600', 'bg-brand-50/80', 'shadow-sm');
+
+          dom.levelSubtitle.textContent = LEVEL_DESCRIPTIONS[lvl];
+          loadNewProblem();
+        });
+      });
+
+      // Cambio entre Notación Intervalo y Opción Múltiple
+      dom.modeIntervalBtn.addEventListener('click', () => {
+        state.inputMode = 'interval';
+        dom.modeIntervalBtn.className = 'px-3 py-1.5 rounded-lg bg-white text-brand-700 shadow-sm transition cursor-pointer';
+        dom.modeMcBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        dom.intervalSection.classList.remove('hidden');
+        dom.mcSection.classList.add('hidden');
+        if (!state.answeredCurrent) dom.intervalInput.focus();
+      });
+
+      dom.modeMcBtn.addEventListener('click', () => {
+        state.inputMode = 'mc';
+        dom.modeMcBtn.className = 'px-3 py-1.5 rounded-lg bg-white text-brand-700 shadow-sm transition cursor-pointer';
+        dom.modeIntervalBtn.className = 'px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        dom.mcSection.classList.remove('hidden');
+        dom.intervalSection.classList.add('hidden');
+      });
+
+      // Teclado de símbolos matemáticos
+      document.querySelectorAll('.sym-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (dom.intervalInput.disabled) return;
+          const sym = btn.dataset.sym;
+          const input = dom.intervalInput;
+          const start = input.selectionStart || input.value.length;
+          const end = input.selectionEnd || input.value.length;
+          input.value = input.value.slice(0, start) + sym + input.value.slice(end);
+          input.focus();
+          const newPos = start + sym.length;
+          input.setSelectionRange(newPos, newPos);
+        });
+      });
+
+      dom.btnClearInput.addEventListener('click', () => {
+        if (!dom.intervalInput.disabled) {
+          dom.intervalInput.value = '';
+          dom.intervalInput.focus();
+        }
+      });
+
+      dom.btnCheckInterval.addEventListener('click', handleIntervalSubmit);
+
+      dom.intervalInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleIntervalSubmit();
+        }
+      });
+
+      dom.btnShowSteps.addEventListener('click', () => {
+        renderSteps();
+        renderNumberLineSVG(state.currentProblem.solution);
+        dom.feedbackCard.classList.remove('hidden');
+        if (!state.answeredCurrent) {
+          dom.feedbackBanner.className = 'px-6 py-4 flex items-start gap-3.5 bg-indigo-50 text-brand-950';
+          dom.feedbackBanner.innerHTML = `
+            <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 font-bold">i</div>
+            <div>
+              <h4 class="font-bold text-sm text-brand-900">Modo de estudio activado</h4>
+              <p class="text-xs text-brand-800 mt-0.5">
+                Conjunto solución: <span class="math-expr font-bold">S = ${formatIntervalHTML(state.currentProblem.solution)}</span>. Revisa el procedimiento detallado abajo.
+              </p>
+            </div>
+          `;
+        }
+      });
+
+      dom.btnNextProblem.addEventListener('click', loadNewProblem);
+
+      // Guía rápida desplegable
+      dom.btnToggleGuide.addEventListener('click', () => {
+        dom.theoryDrawer.classList.toggle('hidden');
+      });
+
+      dom.btnCloseGuide.addEventListener('click', () => {
+        dom.theoryDrawer.classList.add('hidden');
+      });
+
+      // Reiniciar estadísticas
+      dom.btnResetStats.addEventListener('click', () => {
+        state.stats = {
+          solved: 0,
+          correct: 0,
+          streak: 0,
+          byTopic: {
+            1: { solved: 0, correct: 0 },
+            2: { solved: 0, correct: 0 },
+            3: { solved: 0, correct: 0 },
+            4: { solved: 0, correct: 0 }
+          }
+        };
+        updateStatsUI();
+        loadNewProblem();
+      });
+
+      // Iniciar aplicación
+      updateStatsUI();
+      loadNewProblem();
+    })();
+  </script>
+<script>/* RetroGame: botón para volver al portal */(function(){if(new URLSearchParams(location.search).get("from")!=="portal")return;var a=document.createElement("a");a.href="../";a.textContent="← Portal";a.style.cssText="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.9";document.body.appendChild(a);})();</script>
+</body>
+</html>

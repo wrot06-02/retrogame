@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVA · Tablas de Multiplicar con Lluvia de Tablas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>×</text></svg>">
+<style>
+  :root{--bg:#f6f7fc;--card:#fff;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--pri:#4f46e5;--pri2:#3730a3;--soft:#eef2ff;--ok:#059669;--okbg:#ecfdf5;--bad:#e11d48;--badbg:#fff1f2;--amber:#d97706;--pink:#db2777}
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
+  header.top{background:linear-gradient(120deg,#1e1b4b,#4f46e5 60%,#db2777);color:#fff;padding:22px 20px 70px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  .kicker{font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+  header h1{font-size:clamp(26px,4.5vw,40px);line-height:1.15;margin:6px 0}
+  header p{opacity:.9;max-width:720px}
+  nav.steps{max-width:1040px;margin:-48px auto 0;padding:0 16px;position:sticky;top:0;z-index:20}
+  .stepbar{background:var(--card);border-radius:18px;box-shadow:0 10px 30px -10px rgba(15,23,42,.25);padding:10px;display:flex;gap:6px;overflow-x:auto}
+  .stepbar button{flex:1 0 auto;border:none;background:transparent;border-radius:12px;padding:9px 12px;font:600 14px inherit;font-family:inherit;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .stepbar button .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--pri);font-weight:800;font-size:13px}
+  .stepbar button.on{background:var(--soft);color:var(--pri2)}
+  .stepbar button.on .n{background:var(--pri);color:#fff}
+  .stepbar button.done .n{background:var(--ok);color:#fff}
+  .progress{height:6px;background:var(--line);border-radius:99px;margin:10px 4px 0;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pink));transition:width .4s}
+  main{max-width:1040px;margin:22px auto 60px;padding:0 16px}
+  section.step{animation:fade .35s}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:18px;box-shadow:0 6px 18px -8px rgba(15,23,42,.08)}
+  h2{font-size:26px;margin-bottom:6px}
+  h3{font-size:19px;margin:4px 0 10px}
+  .lead{color:var(--muted);font-size:17px;margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+  ul.check{list-style:none}
+  ul.check li{padding-left:30px;position:relative;margin:8px 0}
+  ul.check li::before{content:"✓";position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--okbg);color:var(--ok);font-weight:800;display:grid;place-items:center;font-size:13px}
+  .pill{display:inline-block;background:var(--soft);color:var(--pri2);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700;margin:2px 4px 2px 0}
+  .btn{border:none;border-radius:12px;padding:12px 18px;font:700 15px inherit;font-family:inherit;cursor:pointer;background:var(--pri);color:#fff;box-shadow:0 3px 0 var(--pri2);transition:.12s}
+  .btn:active{transform:translateY(2px);box-shadow:none}
+  .btn.ghost{background:#fff;color:var(--pri2);border:2px solid var(--pri);box-shadow:none}
+  .btn.ok{background:var(--ok);box-shadow:0 3px 0 #065f46}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .nextrow{display:flex;justify-content:space-between;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 14px;color:#78350f;font-size:15px}
+  .tip{background:var(--soft);border-left:5px solid var(--pri);border-radius:10px;padding:12px 14px}
+  /* Explorador de arreglos */
+  .ctrl{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .ctrl label{font-weight:700;display:flex;align-items:center;gap:8px}
+  .ctrl input[type=range]{width:150px;accent-color:var(--pri)}
+  .ctrl output{display:inline-block;min-width:28px;text-align:center;background:var(--soft);border-radius:8px;font-weight:800;color:var(--pri2)}
+  #dots{display:grid;gap:6px;justify-content:start;padding:12px;background:#fafbff;border:1px dashed #c7d2fe;border-radius:14px;min-height:80px}
+  #dots span{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f472b6,#be185d);animation:pop .25s backwards}
+  #dots span.alt{background:radial-gradient(circle at 35% 30%,#60a5fa,#1d4ed8)}
+  @keyframes pop{from{transform:scale(0)}}
+  .eq{font-size:22px;font-weight:800;margin-top:12px}
+  .eq small{display:block;font-size:15px;font-weight:600;color:var(--muted)}
+  /* Tabla pitagórica */
+  .ptable-wrap{overflow-x:auto}
+  table.pt{border-collapse:separate;border-spacing:3px;margin:0 auto;font-variant-numeric:tabular-nums}
+  table.pt td,table.pt th{width:42px;height:38px;text-align:center;border-radius:8px;font-weight:700;font-size:15px}
+  table.pt th{background:var(--pri);color:#fff}
+  table.pt td{background:#f1f5f9;cursor:pointer;transition:.1s}
+  table.pt td.row,table.pt td.col{background:#e0e7ff}
+  table.pt td.sel{background:var(--pink);color:#fff;transform:scale(1.12)}
+  table.pt td.sym{background:var(--amber);color:#fff;transform:scale(1.12)}
+  table.pt td.sq{box-shadow:inset 0 0 0 2px #a5b4fc}
+  #ptInfo{text-align:center;font-weight:700;margin-top:10px;min-height:26px}
+  /* Estrategias */
+  .strat{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff}
+  .strat .ic{font-size:28px}
+  .strat h4{font-size:17px;margin:4px 0}
+  .strat p{font-size:15px;color:var(--muted)}
+  .strat .ex{margin-top:8px;font-family:Consolas,monospace;background:#f8fafc;border-radius:8px;padding:8px;font-size:14px}
+  .fingers{display:flex;gap:6px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+  .fingers button{width:30px;height:62px;border-radius:14px 14px 8px 8px;border:2px solid #fbcfe8;background:#fdf2f8;cursor:pointer;font-weight:800;color:#9d174d}
+  .fingers button.down{height:34px;background:var(--pink);color:#fff;border-color:var(--pink);margin-top:28px}
+  #fingerOut{text-align:center;font-weight:700}
+  /* Juego */
+  .gamebox{position:relative;border-radius:18px;overflow:hidden;background:#0b1026;border:4px solid #1e1b4b;aspect-ratio:16/10;max-height:75vh;width:100%}
+  .gamebox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  @media (max-width:760px){.gamebox{aspect-ratio:auto;height:78vh}}
+  .mission{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
+  .mission .st{font-size:22px}
+  .mission.done{border-color:#a7f3d0;background:var(--okbg)}
+  .mission b{display:block}
+  .mission small{color:var(--muted)}
+  .mission .btn{margin-left:auto;padding:8px 12px;font-size:14px;white-space:nowrap}
+  #lastResult{margin-top:10px}
+  /* Evaluación */
+  .q{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:#fff}
+  .q .qh{font-weight:700;margin-bottom:10px}
+  .q .qh span{color:var(--pri);margin-right:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts button{min-width:70px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:9px 14px;font:700 16px inherit;font-family:inherit;cursor:pointer}
+  .opts button:hover{border-color:var(--pri)}
+  .opts button.pick{border-color:var(--pri);background:var(--soft)}
+  .q.right .opts button.pick{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+  .q.wrong .opts button.pick{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+  .q.wrong .opts button.correct{border-color:var(--ok);color:var(--ok)}
+  .fb{margin-top:10px;font-size:15px;border-radius:10px;padding:10px 12px}
+  .q.right .fb{background:var(--okbg);color:#065f46}
+  .q.wrong .fb{background:var(--badbg);color:#9f1239}
+  .q input.num{width:110px;height:44px;border-radius:12px;border:2px solid var(--line);font-size:18px;font-weight:700;text-align:center}
+  .scorebig{font-size:54px;font-weight:900;color:var(--pri)}
+  .scale{display:flex;gap:8px;flex-wrap:wrap}
+  .scale label{border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;font-weight:600}
+  .scale input{margin-right:6px;accent-color:var(--pri)}
+  .scale label:has(input:checked){border-color:var(--pri);background:var(--soft)}
+  .self{margin:12px 0}
+  .self p{font-weight:600;margin-bottom:6px}
+  textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:12px;padding:10px;font:15px inherit;font-family:inherit}
+  .summary td{padding:6px 10px;border-bottom:1px solid var(--line)}
+  .summary{border-collapse:collapse;width:100%;margin:10px 0}
+  .summary td:first-child{color:var(--muted);width:45%}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
+  #backPortal{position:fixed;left:12px;bottom:12px;z-index:99;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.9}
+  @media print{header.top,nav.steps,.nextrow,#backPortal,footer,.noprint{display:none!important}section.step{display:block!important}main>section:not(#s6){display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="kicker">Objeto Virtual de Aprendizaje · Matemáticas</div>
+    <h1>Las tablas de multiplicar,<br>entenderlas para dominarlas</h1>
+    <p>Comprende qué significa multiplicar, aprende estrategias para recordar las tablas y ponlas a prueba en el juego <b>Lluvia de Tablas</b>.</p>
+  </div>
+</header>
+
+<nav class="steps">
+  <div class="stepbar" id="stepbar"></div>
+</nav>
+
+<main>
+<!-- 1. INICIO -->
+<section class="step" id="s0" data-title="Inicio">
+  <div class="card">
+    <h2>¡Bienvenida, bienvenido! 👋</h2>
+    <p class="lead">Esta OVA te guía en cinco momentos: comprender, descubrir estrategias, practicar jugando, evaluarte y reflexionar sobre lo que aprendiste.</p>
+    <div class="grid2">
+      <div>
+        <h3>🎯 Objetivos de aprendizaje</h3>
+        <ul class="check">
+          <li>Interpretar la multiplicación como suma repetida y como arreglo de filas y columnas.</li>
+          <li>Usar la propiedad conmutativa y los patrones de las tablas para reducir lo que hay que memorizar.</li>
+          <li>Aplicar estrategias de cálculo mental (dobles, ×5, ×9, ×10, descomponer) para hallar productos.</li>
+          <li>Recordar con fluidez los productos de las tablas del 1 al 10.</li>
+          <li>Identificar tus propias dificultades y planear cómo superarlas.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>🧭 Ruta</h3>
+        <p><span class="pill">1 Inicio</span><span class="pill">2 Comprende</span><span class="pill">3 Estrategias</span><span class="pill">4 Practica</span><span class="pill">5 Evalúate</span><span class="pill">6 Reflexiona</span></p>
+        <p style="margin-top:10px"><b>Duración sugerida:</b> 40 a 60 minutos.<br><b>Dirigida a:</b> estudiantes de primaria (3.º a 5.º) y a quienes necesiten repasar las tablas.<br><b>Saberes previos:</b> sumar y contar de 2 en 2, de 5 en 5 y de 10 en 10.</p>
+        <label style="display:block;margin-top:14px;font-weight:700">¿Cómo te llamas?
+          <input id="stuName" maxlength="30" style="display:block;width:100%;height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;margin-top:6px" placeholder="Escribe tu nombre">
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🤔 Para empezar a pensar</h3>
+    <p>En un salón hay <b>6 filas</b> de pupitres y en cada fila hay <b>4 pupitres</b>. ¿Cuántos pupitres hay? ¿Puedes contarlos sin ir de uno en uno?</p>
+    <div class="ctrl" style="margin-top:10px">
+      <input class="num" id="warmIn" inputmode="numeric" style="width:110px;height:44px;border-radius:12px;border:2px solid var(--line);font-size:18px;font-weight:700;text-align:center" placeholder="?">
+      <button class="btn" id="warmBtn" type="button">Comprobar</button>
+      <span id="warmFb" style="font-weight:700"></span>
+    </div>
+  </div>
+  <div class="nextrow"><span></span><button class="btn" data-go="1" type="button">Comenzar →</button></div>
+</section>
+
+<!-- 2. COMPRENDE -->
+<section class="step" id="s1" data-title="Comprende" hidden>
+  <div class="card">
+    <h2>¿Qué es multiplicar?</h2>
+    <p class="lead">Multiplicar es una forma rápida de sumar grupos iguales. En <b>a × b</b>, <b>a</b> y <b>b</b> son los <i>factores</i> y el resultado es el <i>producto</i>.</p>
+    <div class="grid2">
+      <div>
+        <h3>🔵 Explorador de arreglos</h3>
+        <p style="color:var(--muted);font-size:15px">Mueve los controles: cada fila es un grupo. Observa la suma repetida.</p>
+        <div class="ctrl">
+          <label>Filas <input type="range" id="ra" min="1" max="10" value="3"><output id="oa">3</output></label>
+          <label>Columnas <input type="range" id="rb" min="1" max="10" value="4"><output id="ob">4</output></label>
+          <button class="btn ghost" id="rotate" type="button" title="Girar el arreglo">↻ Girar</button>
+        </div>
+        <div id="dots"></div>
+        <div class="eq" id="eq"></div>
+      </div>
+      <div>
+        <h3>💡 Ideas clave</h3>
+        <div class="tip" style="margin-bottom:10px"><b>Suma repetida:</b> 3 × 4 = 4 + 4 + 4 = 12 (tres grupos de cuatro).</div>
+        <div class="tip" style="margin-bottom:10px"><b>Arreglo:</b> 3 filas de 4 puntos forman un rectángulo de 12 puntos.</div>
+        <div class="tip" style="margin-bottom:10px"><b>Conmutativa:</b> si giras el arreglo, 3 × 4 se convierte en 4 × 3, y el total no cambia. ¡Pruébalo con el botón ↻ Girar!</div>
+        <div class="tip"><b>Casos especiales:</b> cualquier número × 1 es el mismo número; cualquier número × 0 es 0.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🔢 La tabla pitagórica</h3>
+    <p style="color:var(--muted);font-size:15px;margin-bottom:10px">Toca una casilla para ver su multiplicación. La casilla <span style="color:var(--amber);font-weight:800">naranja</span> es su pareja conmutativa: ¡tiene el mismo resultado! Por eso, de 100 productos solo necesitas aprender unos 55. Los cuadrados (2×2, 3×3…) están en la diagonal.</p>
+    <div class="ptable-wrap"><table class="pt" id="pt"></table></div>
+    <div id="ptInfo">Toca una casilla</div>
+  </div>
+  <div class="nextrow"><button class="btn ghost" data-go="0" type="button">← Anterior</button><button class="btn" data-go="2" type="button">Siguiente →</button></div>
+</section>
+
+<!-- 3. ESTRATEGIAS -->
+<section class="step" id="s2" data-title="Estrategias" hidden>
+  <div class="card">
+    <h2>Estrategias para recordar las tablas</h2>
+    <p class="lead">No se trata solo de memorizar: con estas estrategias puedes reconstruir cualquier producto en segundos.</p>
+    <div class="grid3">
+      <div class="strat"><div class="ic">✌️</div><h4>Tabla del 2: dobles</h4><p>Multiplicar por 2 es sumar el número consigo mismo.</p><div class="ex">7 × 2 = 7 + 7 = 14</div></div>
+      <div class="strat"><div class="ic">🖐️</div><h4>Tabla del 4: doble del doble</h4><p>Duplica dos veces.</p><div class="ex">6 × 4 → 12 → 24</div></div>
+      <div class="strat"><div class="ic">🕔</div><h4>Tabla del 5: el reloj</h4><p>Los resultados terminan en 0 o 5. Es la mitad de multiplicar por 10.</p><div class="ex">8 × 5 = 80 ÷ 2 = 40</div></div>
+      <div class="strat"><div class="ic">🔟</div><h4>Tabla del 10</h4><p>Agrega un cero al final.</p><div class="ex">7 × 10 = 70</div></div>
+      <div class="strat"><div class="ic">➕</div><h4>Tabla del 3 y del 6</h4><p>×3 es el doble más una vez. ×6 es el doble de ×3.</p><div class="ex">7 × 3 = 14 + 7 = 21<br>7 × 6 = 21 × 2 = 42</div></div>
+      <div class="strat"><div class="ic">🧩</div><h4>Descomponer</h4><p>Parte un factor en dos más fáciles y suma los resultados.</p><div class="ex">7 × 8 = 7 × 5 + 7 × 3<br>= 35 + 21 = 56</div></div>
+      <div class="strat"><div class="ic">🎱</div><h4>Tabla del 8</h4><p>Duplica tres veces.</p><div class="ex">7 × 8 → 14 → 28 → 56</div></div>
+      <div class="strat"><div class="ic">🔁</div><h4>Conmutativa</h4><p>Si no recuerdas 9 × 3, piensa en 3 × 9. ¡Es lo mismo!</p><div class="ex">9 × 3 = 3 × 9 = 27</div></div>
+      <div class="strat"><div class="ic">🎯</div><h4>Tabla del 9: patrón</h4><p>Las cifras del resultado suman 9, y la decena es uno menos que el número.</p><div class="ex">9 × 7 → 6_ → 63 (6 + 3 = 9)</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>🖐️ El truco de los dedos para la tabla del 9</h3>
+    <p style="color:var(--muted);font-size:15px">Toca el dedo número <b>n</b> para calcular <b>9 × n</b>: los dedos a la izquierda del doblado son las decenas y los de la derecha, las unidades.</p>
+    <div class="fingers" id="fingers"></div>
+    <div id="fingerOut">Toca un dedo</div>
+  </div>
+  <div class="card">
+    <h3>✍️ Mini reto de estrategias</h3>
+    <p style="color:var(--muted);font-size:15px;margin-bottom:8px">¿Qué estrategia usarías para cada multiplicación? Elige la que te parezca más útil y mira la sugerencia.</p>
+    <div id="stratQuiz"></div>
+  </div>
+  <div class="nextrow"><button class="btn ghost" data-go="1" type="button">← Anterior</button><button class="btn" data-go="3" type="button">Siguiente: ¡a jugar! →</button></div>
+</section>
+
+<!-- 4. PRACTICA -->
+<section class="step" id="s3" data-title="Practica" hidden>
+  <div class="card">
+    <h2>Practica con Lluvia de Tablas 🎮</h2>
+    <p class="lead">Las multiplicaciones flotan como burbujas. Escribe el resultado con el teclado (o con el teclado en pantalla del celular) para reventarlas. Completa las misiones en orden.</p>
+    <div id="missions"></div>
+    <div id="lastResult"></div>
+  </div>
+  <div class="card" style="padding:12px">
+    <div class="gamebox" id="gamebox"><iframe id="game" title="Lluvia de Tablas" allow="autoplay"></iframe></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:8px;text-align:center">Haz clic dentro del juego antes de escribir. Si prefieres pantalla completa, <a id="fullLink" href="#" target="_blank" rel="noopener">abre el juego en otra pestaña</a> (allí las misiones no se registran).</p>
+  </div>
+  <div class="nextrow"><button class="btn ghost" data-go="2" type="button">← Anterior</button><button class="btn" data-go="4" type="button">Siguiente: evaluación →</button></div>
+</section>
+
+<!-- 5. EVALÚATE -->
+<section class="step" id="s4" data-title="Evalúate" hidden>
+  <div class="card">
+    <h2>Evaluación 📝</h2>
+    <p class="lead">Diez preguntas. Cada respuesta recibe retroalimentación inmediata. Tómate tu tiempo y usa las estrategias.</p>
+    <div id="quiz"></div>
+    <div class="card" id="quizResult" hidden style="text-align:center;border-color:#c7d2fe;background:var(--soft)">
+      <div class="scorebig" id="qScore"></div>
+      <div id="qMsg" style="font-weight:700"></div>
+      <button class="btn ghost" id="quizRetry" type="button" style="margin-top:12px">Intentar con preguntas nuevas</button>
+    </div>
+  </div>
+  <div class="nextrow"><button class="btn ghost" data-go="3" type="button">← Anterior</button><button class="btn" data-go="5" type="button">Siguiente: reflexión →</button></div>
+</section>
+
+<!-- 6. REFLEXIONA -->
+<section class="step" id="s5" data-title="Reflexiona" hidden>
+  <div class="card">
+    <h2>Reflexiona sobre tu aprendizaje 🪞</h2>
+    <p class="lead">Pensar en cómo aprendes te ayuda a aprender mejor. Responde con sinceridad.</p>
+    <div class="self"><p>1. Puedo explicar qué significa 4 × 6 usando un arreglo o una suma repetida.</p><div class="scale" data-k="r1"></div></div>
+    <div class="self"><p>2. Uso la propiedad conmutativa para recordar productos.</p><div class="scale" data-k="r2"></div></div>
+    <div class="self"><p>3. Conozco al menos dos estrategias para hallar un producto que no recuerdo.</p><div class="scale" data-k="r3"></div></div>
+    <div class="self"><p>4. Respondo las tablas del 1 al 10 con rapidez y seguridad.</p><div class="scale" data-k="r4"></div></div>
+    <div class="self"><p>5. ¿Qué tabla o multiplicación te costó más y qué estrategia vas a usar para dominarla?</p><textarea id="r5" placeholder="Por ejemplo: la tabla del 7. Voy a descomponer en 7 × 5 + 7 × 2…"></textarea></div>
+    <div class="self"><p>6. ¿En qué situación de tu vida diaria usarías la multiplicación?</p><textarea id="r6" placeholder="Por ejemplo: para saber cuánto cuestan 3 cuadernos de $4.500…"></textarea></div>
+  </div>
+  <div class="nextrow"><button class="btn ghost" data-go="4" type="button">← Anterior</button><button class="btn ok" data-go="6" type="button">Ver mi resumen →</button></div>
+</section>
+
+<!-- 7. RESUMEN -->
+<section class="step" id="s6" data-title="Resumen" hidden>
+  <div class="card">
+    <h2>Resumen de mi aprendizaje 🏅</h2>
+    <p class="lead" id="sumLead"></p>
+    <table class="summary" id="summary"></table>
+    <div id="sumHard"></div>
+    <div class="nextrow noprint" style="margin-top:14px">
+      <button class="btn ghost" data-go="0" type="button">Volver al inicio</button>
+      <button class="btn" id="printBtn" type="button">🖨️ Imprimir o guardar en PDF</button>
+    </div>
+  </div>
+  <div class="card noprint">
+    <h3>📚 Para saber más</h3>
+    <ul class="check">
+      <li>Sigue jugando Lluvia de Tablas en modo <b>Contrarreloj</b> unos minutos cada día: la práctica corta y frecuente funciona mejor que una sesión larga.</li>
+      <li>Repasa primero las multiplicaciones que el juego te marcó "para repasar".</li>
+      <li>Enséñale a alguien de tu familia una de las estrategias: explicar es una de las mejores formas de aprender.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>OVA · Tablas de multiplicar · Portal RetroGame</footer>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const KEY = 'ovaTablas.v1';
+  const st = Object.assign({ step: 0, visited: [0], name: '', missions: {}, games: [], quiz: null, refl: {}, strat: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  if (params.get('from') === 'portal') {
+    const a = document.createElement('a'); a.id = 'backPortal'; a.href = '../'; a.textContent = '← Portal'; document.body.appendChild(a);
+  }
+  if (!st.name && params.get('name')) st.name = params.get('name').slice(0, 30);
+  $('stuName').value = st.name;
+  $('stuName').addEventListener('input', (e) => { st.name = e.target.value.trim(); save(); });
+
+  // ---------- Navegación ----------
+  const sections = [...document.querySelectorAll('section.step')];
+  const bar = $('stepbar');
+  sections.forEach((s, i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<span class="n">${i + 1}</span>${s.dataset.title}`;
+    b.addEventListener('click', () => go(i));
+    bar.appendChild(b);
+  });
+  const prog = document.createElement('div'); prog.className = 'progress'; prog.innerHTML = '<i></i>';
+  bar.parentElement.appendChild(prog);
+  function go(i) {
+    st.step = i; if (!st.visited.includes(i)) st.visited.push(i); save();
+    sections.forEach((s, j) => (s.hidden = j !== i));
+    [...bar.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.classList.toggle('done', j !== i && st.visited.includes(j)); });
+    prog.firstChild.style.width = Math.round((st.visited.length / sections.length) * 100) + '%';
+    if (i === 3) loadGame();
+    if (i === 6) renderSummary();
+    scrollTo({ top: 0, behavior: 'smooth' });
+    bar.children[i].scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(+b.dataset.go)));
+
+  // ---------- Calentamiento ----------
+  $('warmBtn').addEventListener('click', () => {
+    const v = +$('warmIn').value, fb = $('warmFb');
+    if (v === 24) { fb.style.color = 'var(--ok)'; fb.textContent = '¡Exacto! 6 filas de 4: 4 + 4 + 4 + 4 + 4 + 4 = 24, o sea, 6 × 4 = 24.'; }
+    else { fb.style.color = 'var(--bad)'; fb.textContent = 'Casi. Pista: suma 4 seis veces (4, 8, 12…).'; }
+  });
+
+  // ---------- Explorador de arreglos ----------
+  function drawDots() {
+    const a = +$('ra').value, b = +$('rb').value;
+    $('oa').textContent = a; $('ob').textContent = b;
+    const d = $('dots'); d.style.gridTemplateColumns = `repeat(${b}, 22px)`;
+    d.innerHTML = Array.from({ length: a * b }, (_, i) => `<span class="${Math.floor(i / b) % 2 ? 'alt' : ''}" style="animation-delay:${i * 8}ms"></span>`).join('');
+    const sum = Array(a).fill(b).join(' + ');
+    $('eq').innerHTML = `${a} × ${b} = ${a * b}<small>${a} ${a === 1 ? 'grupo' : 'grupos'} de ${b}: ${sum} = ${a * b}</small>`;
+  }
+  $('ra').addEventListener('input', drawDots); $('rb').addEventListener('input', drawDots);
+  $('rotate').addEventListener('click', () => { const a = $('ra').value; $('ra').value = $('rb').value; $('rb').value = a; drawDots(); });
+  drawDots();
+
+  // ---------- Tabla pitagórica ----------
+  const pt = $('pt');
+  let html = '<tr><th>×</th>' + Array.from({ length: 10 }, (_, j) => `<th>${j + 1}</th>`).join('') + '</tr>';
+  for (let i = 1; i <= 10; i++) {
+    html += `<tr><th>${i}</th>` + Array.from({ length: 10 }, (_, j) => `<td data-a="${i}" data-b="${j + 1}" class="${i === j + 1 ? 'sq' : ''}">${i * (j + 1)}</td>`).join('') + '</tr>';
+  }
+  pt.innerHTML = html;
+  pt.addEventListener('click', (e) => {
+    const td = e.target.closest('td'); if (!td) return;
+    const a = +td.dataset.a, b = +td.dataset.b;
+    pt.querySelectorAll('td').forEach((c) => {
+      const ca = +c.dataset.a, cb = +c.dataset.b;
+      c.className = (ca === cb ? 'sq ' : '') + (ca === a && cb === b ? 'sel' : ca === b && cb === a ? 'sym' : (ca === a && cb < b) || (cb === b && ca < a) ? (ca === a ? 'row' : 'col') : '');
+    });
+    $('ptInfo').innerHTML = a === b ? `${a} × ${a} = <b>${a * a}</b> · es un número cuadrado` : `${a} × ${b} = <b>${a * b}</b> · y también ${b} × ${a} = <b>${a * b}</b> (conmutativa)`;
+  });
+
+  // ---------- Dedos ----------
+  const fingers = $('fingers');
+  for (let i = 1; i <= 10; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = i; fingers.appendChild(b); }
+  fingers.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const n = +b.textContent;
+    [...fingers.children].forEach((f, i) => f.classList.toggle('down', i + 1 === n));
+    $('fingerOut').innerHTML = `9 × ${n}: ${n - 1} ${n - 1 === 1 ? 'dedo' : 'dedos'} a la izquierda y ${10 - n} a la derecha → <b style="color:var(--pink);font-size:20px">${n - 1}${10 - n} = ${9 * n}</b>`;
+  });
+
+  // ---------- Mini reto de estrategias ----------
+  const SQ = [
+    { q: '8 × 5', opts: ['Tabla del 5: mitad de ×10', 'Dedos del 9', 'Agregar un cero'], ok: 0, why: '8 × 10 = 80 y la mitad es 40.' },
+    { q: '7 × 9', opts: ['Doble del doble', 'Patrón o dedos del 9', 'Agregar un cero'], ok: 1, why: 'Dedo 7 doblado: 6 a la izquierda y 3 a la derecha, 63.' },
+    { q: '6 × 4', opts: ['Doble del doble', 'Tabla del 5', 'Dedos del 9'], ok: 0, why: '6 → 12 → 24.' },
+    { q: '7 × 8', opts: ['Agregar un cero', 'Descomponer: 7×5 + 7×3', 'Dedos del 9'], ok: 1, why: '35 + 21 = 56. También sirve duplicar tres veces: 14, 28, 56.' },
+  ];
+  $('stratQuiz').innerHTML = SQ.map((s, i) => `<div class="q" data-i="${i}"><div class="qh"><span>${i + 1}.</span>${s.q}</div><div class="opts">${s.opts.map((o, j) => `<button type="button" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" hidden></div></div>`).join('');
+  $('stratQuiz').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-j]'); if (!btn) return;
+    const q = btn.closest('.q'), s = SQ[+q.dataset.i], j = +btn.dataset.j;
+    q.querySelectorAll('button').forEach((b) => b.classList.remove('pick', 'correct'));
+    btn.classList.add('pick'); q.querySelectorAll('button')[s.ok].classList.add('correct');
+    q.classList.toggle('right', j === s.ok); q.classList.toggle('wrong', j !== s.ok);
+    const fb = q.querySelector('.fb'); fb.hidden = false;
+    fb.textContent = (j === s.ok ? '¡Buena elección! ' : 'Hay una opción más útil: ') + s.why;
+    st.strat[q.dataset.i] = j === s.ok; save();
+  });
+
+  // ---------- Misiones y juego ----------
+  const MISSIONS = [
+    { id: 'm1', title: 'Calentamiento: tablas del 2, 5 y 10', desc: 'Modo Zen. Logra al menos 10 aciertos.', tables: [2, 5, 10], mode: 'zen', check: (r) => r.right >= 10 },
+    { id: 'm2', title: 'Tablas del 3, 4 y 6', desc: 'Modo Reto. Logra 12 aciertos o más.', tables: [3, 4, 6], mode: 'reto', check: (r) => r.right >= 12 },
+    { id: 'm3', title: 'Las difíciles: 7, 8 y 9', desc: 'Modo Reto. Logra 10 aciertos con 80 % de precisión.', tables: [7, 8, 9], mode: 'reto', check: (r) => r.right >= 10 && r.acc >= 80 },
+    { id: 'm4', title: 'Desafío final: todas las tablas', desc: 'Modo Contrarreloj. Consigue 15 aciertos.', tables: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], mode: 'tiempo', check: (r) => r.right >= 15 },
+  ];
+  let currentMission = null, gameLoaded = false;
+  function gameUrl(m) {
+    const p = new URLSearchParams({ embed: '1', name: st.name || '' });
+    if (m) { p.set('tables', m.tables.join(',')); p.set('mode', m.mode); }
+    return '../lluvia-tablas/?' + p.toString();
+  }
+  function renderMissions() {
+    $('missions').innerHTML = MISSIONS.map((m, i) => {
+      const done = st.missions[m.id];
+      return `<div class="mission ${done ? 'done' : ''}"><div class="st">${done ? '✅' : ['🥉', '🥈', '🥇', '🏆'][i]}</div><div><b>Misión ${i + 1}: ${m.title}</b><small>${m.desc}</small></div><button class="btn ${done ? 'ghost' : ''}" data-m="${m.id}" type="button">${done ? 'Repetir' : 'Jugar'}</button></div>`;
+    }).join('');
+  }
+  $('missions').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    currentMission = MISSIONS.find((m) => m.id === b.dataset.m);
+    $('game').src = gameUrl(currentMission); gameLoaded = true;
+    $('lastResult').innerHTML = `<div class="note">▶ Jugando la <b>${currentMission.title}</b>. Pulsa «¡A jugar!» dentro del juego (ya están elegidas las tablas y el modo).</div>`;
+    $('gamebox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  function loadGame() { if (!gameLoaded) { $('game').src = gameUrl(null); gameLoaded = true; } }
+  $('fullLink').addEventListener('click', (e) => { e.preventDefault(); open('../lluvia-tablas/', '_blank'); });
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'lluvia-tablas:end') return;
+    const r = e.data;
+    st.games.push({ at: Date.now(), mode: r.mode, tables: r.tables, score: r.score, right: r.right, wrong: r.wrong, acc: r.acc, mistakes: r.mistakes || [] });
+    let msg = `Partida terminada: <b>${r.right}</b> aciertos, ${r.acc} % de precisión, ${r.score} puntos.`;
+    if (currentMission) {
+      const sameSetup = r.mode === currentMission.mode && currentMission.tables.every((t) => (r.tables || []).includes(t));
+      if (sameSetup && currentMission.check(r)) { st.missions[currentMission.id] = true; msg = `🎉 <b>¡Misión cumplida!</b> ` + msg; }
+      else if (!sameSetup) msg += ' Para la misión, juega con las tablas y el modo que trae preseleccionados.';
+      else msg += ' Aún no alcanzas la meta de la misión. ¡Inténtalo otra vez!';
+    }
+    if (r.mistakes && r.mistakes.length) msg += `<br>Para repasar: ${r.mistakes.map(esc).join(', ')}.`;
+    $('lastResult').innerHTML = `<div class="note">${msg}</div>`;
+    save(); renderMissions();
+  });
+  renderMissions();
+
+  // ---------- Evaluación ----------
+  function makeQuiz() {
+    const qs = [];
+    const hardPairs = shuffle([[6, 7], [7, 8], [8, 9], [6, 8], [7, 9], [9, 6], [8, 4], [7, 7], [6, 6], [9, 9]]);
+    // 4 cálculos directos (opción múltiple)
+    for (let k = 0; k < 4; k++) {
+      const [a, b] = k < 2 ? hardPairs[k] : [rnd(2, 9), rnd(3, 10)];
+      const ans = a * b;
+      const opts = shuffle([...new Set([ans, ans + a, ans - b, a + b, ans + 10].filter((x) => x > 0))].slice(0, 4));
+      if (!opts.includes(ans)) opts[0] = ans;
+      qs.push({ type: 'mc', text: `¿Cuánto es ${a} × ${b}?`, opts: shuffle(opts), ok: ans,
+        why: `${a} × ${b} = ${ans}. ${b === 9 || a === 9 ? 'Usa el patrón del 9.' : 'Puedes descomponer: ' + a + ' × ' + (b - 2) + ' + ' + a + ' × 2 = ' + a * (b - 2) + ' + ' + a * 2 + '.'}`,
+        wrongTip: (v) => (v === a + b ? 'Sumaste los factores en lugar de multiplicarlos.' : '') });
+    }
+    // 2 factor desconocido (respuesta abierta)
+    for (let k = 0; k < 2; k++) {
+      const [a, b] = hardPairs[k + 2];
+      qs.push({ type: 'num', text: `Completa: ${a} × ☐ = ${a * b}`, ok: b, why: `${a} × ${b} = ${a * b}. Piensa: ¿cuántos grupos de ${a} forman ${a * b}?` });
+    }
+    // 2 problemas
+    const p1a = rnd(4, 9), p1b = rnd(6, 9);
+    qs.push({ type: 'num', text: `Un bus tiene ${p1a} filas con ${p1b} asientos en cada fila. ¿Cuántos asientos tiene en total?`, ok: p1a * p1b, why: `${p1a} filas × ${p1b} asientos = ${p1a * p1b} asientos.` });
+    const p2a = rnd(3, 9), per = 6;
+    qs.push({ type: 'num', text: `Cada caja trae ${per} huevos. ¿Cuántos huevos hay en ${p2a} cajas?`, ok: p2a * per, why: `${p2a} cajas × ${per} huevos = ${p2a * per} huevos (${p2a} grupos de ${per}).` });
+    // 1 conmutativa
+    const ca = rnd(3, 9), cb = rnd(3, 9);
+    qs.push({ type: 'mc', text: `Si ${ca} × ${cb} = ${ca * cb}, ¿cuánto es ${cb} × ${ca}?`, opts: shuffle([ca * cb, ca * cb + cb, ca * cb - ca, cb * 10].filter((v, i, s) => s.indexOf(v) === i)), ok: ca * cb, why: 'Propiedad conmutativa: el orden de los factores no altera el producto.' });
+    // 1 arreglo
+    const ra = rnd(3, 6), rb = rnd(4, 8);
+    qs.push({ type: 'mc', text: `¿Qué multiplicación representa este arreglo?<div style="display:grid;grid-template-columns:repeat(${rb},14px);gap:4px;margin:10px 0">${'<span style="width:14px;height:14px;border-radius:50%;background:#db2777;display:block"></span>'.repeat(ra * rb)}</div>`,
+      opts: shuffle([`${ra} × ${rb}`, `${ra} + ${rb}`, `${ra} × ${rb + 1}`, `${ra + 1} × ${rb}`]), ok: `${ra} × ${rb}`, why: `Hay ${ra} filas de ${rb} puntos: ${ra} × ${rb} = ${ra * rb}.` });
+    return shuffle(qs).map((q, i) => ({ ...q, i, ans: null }));
+  }
+  let quiz = makeQuiz();
+  function renderQuiz() {
+    $('quiz').innerHTML = quiz.map((q) => `
+      <div class="q" data-i="${q.i}"><div class="qh"><span>${q.i + 1}.</span>${q.text}</div>
+        ${q.type === 'mc' ? `<div class="opts">${q.opts.map((o) => `<button type="button" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`
+          : `<div class="opts"><input class="num" inputmode="numeric" maxlength="4"><button type="button" class="btn" data-check>Responder</button></div>`}
+        <div class="fb" hidden></div></div>`).join('');
+    $('quizResult').hidden = true;
+  }
+  function answer(qEl, v) {
+    const q = quiz[+qEl.dataset.i]; if (q.ans !== null) return;
+    q.ans = v; const ok = String(v) === String(q.ok);
+    qEl.classList.add(ok ? 'right' : 'wrong');
+    qEl.querySelectorAll('button[data-v]').forEach((b) => { if (b.dataset.v === String(v)) b.classList.add('pick'); if (b.dataset.v === String(q.ok)) b.classList.add('correct'); });
+    const inp = qEl.querySelector('input'); if (inp) { inp.disabled = true; inp.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; qEl.querySelector('[data-check]').disabled = true; }
+    const fb = qEl.querySelector('.fb'); fb.hidden = false;
+    const tip = !ok && q.wrongTip ? q.wrongTip(+v) : '';
+    fb.innerHTML = ok ? `✔ ¡Correcto! ${q.why}` : `✘ La respuesta correcta es <b>${esc(q.ok)}</b>. ${tip} ${q.why}`;
+    if (quiz.every((x) => x.ans !== null)) finishQuiz();
+  }
+  $('quiz').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const qEl = b.closest('.q');
+    if (b.dataset.v !== undefined) answer(qEl, b.dataset.v);
+    else if (b.hasAttribute('data-check')) { const v = qEl.querySelector('input').value.trim(); if (v) answer(qEl, +v); }
+  });
+  $('quiz').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input')) { const v = e.target.value.trim(); if (v) answer(e.target.closest('.q'), +v); } });
+  function finishQuiz() {
+    const right = quiz.filter((q) => String(q.ans) === String(q.ok)).length;
+    const nota = (1 + (right / quiz.length) * 4).toFixed(1);
+    st.quiz = { right, total: quiz.length, nota, at: Date.now() }; save();
+    $('qScore').textContent = `${right}/${quiz.length}`;
+    $('qMsg').textContent = `Nota: ${nota} / 5.0 · ` + (right >= 9 ? '¡Excelente dominio de las tablas! 🌟' : right >= 7 ? '¡Muy bien! Repasa los puntos en rojo. 👍' : right >= 5 ? 'Vas por buen camino. Vuelve a las estrategias y juega otra misión. 💪' : 'Te recomendamos repasar «Comprende» y «Estrategias» y volver a jugar. 📚');
+    $('quizResult').hidden = false;
+    $('quizResult').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('quizRetry').addEventListener('click', () => { quiz = makeQuiz(); renderQuiz(); $('quiz').scrollIntoView({ behavior: 'smooth' }); });
+  renderQuiz();
+
+  // ---------- Reflexión ----------
+  const LEVELS = ['Todavía no', 'Con ayuda', 'Casi siempre', '¡Sí, siempre!'];
+  document.querySelectorAll('.scale').forEach((s) => {
+    const k = s.dataset.k;
+    s.innerHTML = LEVELS.map((l, i) => `<label><input type="radio" name="${k}" value="${i}" ${st.refl[k] === i ? 'checked' : ''}>${l}</label>`).join('');
+    s.addEventListener('change', (e) => { st.refl[k] = +e.target.value; save(); });
+  });
+  ['r5', 'r6'].forEach((k) => { $(k).value = st.refl[k] || ''; $(k).addEventListener('input', (e) => { st.refl[k] = e.target.value; save(); }); });
+
+  // ---------- Resumen ----------
+  function renderSummary() {
+    const g = st.games, mDone = MISSIONS.filter((m) => st.missions[m.id]).length;
+    const totalRight = g.reduce((s, x) => s + x.right, 0), totalWrong = g.reduce((s, x) => s + x.wrong, 0);
+    const best = g.reduce((s, x) => Math.max(s, x.score), 0);
+    const refl = ['r1', 'r2', 'r3', 'r4'].map((k) => (st.refl[k] !== undefined ? LEVELS[st.refl[k]] : '—'));
+    $('sumLead').textContent = `${st.name || 'Estudiante'} · ${new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+    const rows = [
+      ['Secciones visitadas', `${st.visited.length} de ${sections.length}`],
+      ['Misiones del juego cumplidas', `${mDone} de ${MISSIONS.length}`],
+      ['Partidas jugadas', g.length],
+      ['Aciertos en el juego', `${totalRight}${totalRight + totalWrong ? ` (${Math.round((totalRight / (totalRight + totalWrong)) * 100)} % de precisión)` : ''}`],
+      ['Mejor puntaje', best],
+      ['Mini reto de estrategias', `${Object.values(st.strat).filter(Boolean).length} de ${SQ.length}`],
+      ['Evaluación', st.quiz ? `${st.quiz.right}/${st.quiz.total} · nota ${st.quiz.nota}` : 'Sin presentar'],
+      ['Explico la multiplicación', refl[0]], ['Uso la conmutativa', refl[1]], ['Conozco estrategias', refl[2]], ['Fluidez con las tablas', refl[3]],
+    ];
+    if (st.refl.r5) rows.push(['Mi plan de mejora', esc(st.refl.r5)]);
+    if (st.refl.r6) rows.push(['La multiplicación en mi vida', esc(st.refl.r6)]);
+    $('summary').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td><b>${b}</b></td></tr>`).join('');
+    const counts = {};
+    g.forEach((x) => (x.mistakes || []).forEach((m) => (counts[m] = (counts[m] || 0) + 1)));
+    const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([m]) => m);
+    $('sumHard').innerHTML = top.length ? `<div class="note"><b>Multiplicaciones para repasar:</b> ${top.map(esc).join(' · ')}</div>` : '';
+  }
+  $('printBtn').addEventListener('click', () => print());
+
+  go(Math.min(st.step || 0, sections.length - 1));
+})();
+</script>
+</body>
+</html>

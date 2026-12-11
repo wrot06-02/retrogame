@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RetroGame · Juegos educativos</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111827'/><text x='50' y='68' font-size='54' text-anchor='middle' fill='%23ffd166' font-family='sans-serif' font-weight='bold'>R</text></svg>">
+<style>
+  :root{--bg:#0b1020;--card:#151b2e;--line:#26304d;--text:#e8ecf6;--muted:#9aa6c4}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  header{max-width:1040px;margin:0 auto;padding:48px 20px 16px}
+  h1{margin:0;font-size:clamp(28px,5vw,42px);letter-spacing:-.02em}
+  h1 span{color:#ffd166}
+  header p{margin:8px 0 0;color:var(--muted);max-width:60ch}
+  main{max-width:1040px;margin:0 auto;padding:16px 20px 48px;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+  a.card{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+  a.card:hover,a.card:focus-visible{transform:translateY(-3px);border-color:var(--accent);outline:none}
+  .tag{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+  h2{margin:0;font-size:21px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .go{margin-top:auto;font-weight:600;color:var(--accent)}
+  footer{max-width:1040px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Retro<span>Game</span> · Juegos educativos</h1>
+  <p>Objetos virtuales de aprendizaje y juegos de matemáticas. Funcionan en computador y celular, sin instalar nada.</p>
+</header>
+<main>
+  <a class="card" style="--accent:#0d9488" href="inecuacionlab-u/">
+    <span class="tag">OVA · Matemáticas</span>
+    <h2>InecuaciónLab U</h2>
+    <p>Resuelve inecuaciones y exprésalas como intervalos en la recta real. Práctica individual o competencia por turnos con el Prof. Gauss.</p>
+    <span class="go">Jugar →</span>
+  </a>
+  <a class="card" style="--accent:#818cf8" href="lab-inecuaciones/">
+    <span class="tag">OVA · Matemáticas Generales</span>
+    <h2>Laboratorio de Inecuaciones</h2>
+    <p>Práctica por niveles: lineales simples y dobles, cuadráticas con tabla de signos, racionales y con valor absoluto. Incluye guía rápida.</p>
+    <span class="go">Jugar →</span>
+  </a>
+  <a class="card" style="--accent:#f472b6" href="lluvia-tablas/">
+    <span class="tag">Juego · Tablas de multiplicar</span>
+    <h2>Lluvia de Tablas</h2>
+    <p>Revienta las burbujas escribiendo el resultado. Modos Reto, Contrarreloj y Zen, con rachas, niveles y repaso de errores.</p>
+    <span class="go">Jugar →</span>
+  </a>
+  <a class="card" style="--accent:#a78bfa" href="ova-tablas/">
+    <span class="tag">OVA · Tablas de multiplicar</span>
+    <h2>OVA: Tablas de Multiplicar</h2>
+    <p>Comprende, juega y evalúate: suma repetida, tabla pitagórica, cálculo mental, misiones, evaluación de 10 preguntas y reflexión final.</p>
+    <span class="go">Jugar →</span>
+  </a>
+</main>
+<footer>El progreso de cada juego se guarda en este navegador.</footer>
+</body>
+</html>

@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InecuaciónLab U — Laboratorio Universitario de Inecuaciones</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías académicas y modernas: Space Grotesk, Plus Jakarta Sans y JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lab: {
+              canvas: '#F6F8FC',
+              surface: '#FFFFFF',
+              ink: '#0F172A',
+              muted: '#475569',
+              indigo: '#4F46E5',
+              indigoDark: '#3730A3',
+              teal: '#0D9488',
+              amber: '#D97706',
+              rose: '#E11D48',
+              violet: '#7C3AED',
+              slateSoft: '#EEF2FF'
+            }
+          },
+          boxShadow: {
+            'card': '0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.04)',
+            'btn': '0 3px 0 0 #0F172A',
+            'btn-sm': '0 2px 0 0 #0F172A',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F6F8FC;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(79, 70, 229, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(13, 148, 136, 0.06) 0%, transparent 45%);
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .math-expr {
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: -0.02em;
+    }
+
+    .acad-card {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 1.15rem;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    .tactile-btn {
+      border: 1.5px solid #0F172A;
+      box-shadow: 0 3px 0 0 #0F172A;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .tactile-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 0 #0F172A;
+    }
+
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 0 #0F172A;
+    }
+
+    .tactile-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Animaciones de la Mascota SVG Académica ("Prof. Gauss") */
+    @keyframes gaussFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes gaussBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
+    }
+
+    @keyframes gaussCelebrate {
+      0%, 100% { transform: translateY(0) scale(1); }
+      25% { transform: translateY(-12px) scale(1.05) rotate(-3deg); }
+      50% { transform: translateY(-3px) scale(0.99) rotate(3deg); }
+      75% { transform: translateY(-9px) scale(1.03) rotate(-2deg); }
+    }
+
+    @keyframes gaussShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px) rotate(-2deg); }
+      40% { transform: translateX(5px) rotate(2deg); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+
+    @keyframes wingWaveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(22deg) translateY(-4px); }
+    }
+
+    @keyframes wingWaveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-22deg) translateY(-4px); }
+    }
+
+    .gauss-idle {
+      animation: gaussFloat 3.4s ease-in-out infinite;
+    }
+
+    .gauss-celebrate {
+      animation: gaussCelebrate 0.8s ease-in-out infinite;
+    }
+
+    .gauss-celebrate .gauss-wing-l {
+      transform-origin: 46px 96px;
+      animation: wingWaveLeft 0.38s ease-in-out infinite;
+    }
+
+    .gauss-celebrate .gauss-wing-r {
+      transform-origin: 134px 96px;
+      animation: wingWaveRight 0.38s ease-in-out infinite;
+    }
+
+    .gauss-sad {
+      animation: gaussShake 0.55s ease-in-out;
+    }
+
+    .gauss-eyelid {
+      transform-origin: center 65px;
+      animation: gaussBlink 4.6s infinite;
+    }
+
+    @keyframes stepSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-anim {
+      animation: stepSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Scrollbar limpio */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Canvas de Confeti -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- MODAL INICIAL / GESTOR DE JUGADORES Y COMPETENCIA -->
+  <div id="players-modal" class="fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="acad-card bg-white max-w-2xl w-full p-5 sm:p-7 my-auto step-anim">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4 mb-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider bg-indigo-50 text-lab-indigo border border-indigo-200 px-2.5 py-1 rounded-full mb-1.5">
+            🎓 Álgebra &amp; Cálculo Universitario
+          </span>
+          <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">
+            Registro de Estudiantes y Competencia
+          </h2>
+          <p class="text-sm text-slate-600 font-medium mt-0.5">
+            Ingresa tu nombre o agrega compañeros para competir por turnos en la sesión.
+          </p>
+        </div>
+        <button id="btn-close-players-modal" type="button" onclick="closePlayersModalIfReady()" class="hidden tactile-btn bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-sm">
+          ✕ Cerrar
+        </button>
+      </div>
+
+      <!-- Selector de Modalidad de Sesión -->
+      <div class="mb-5">
+        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+          Modalidad de Sesión
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" id="session-mode-competition" onclick="setSessionMode('competition')" class="tactile-btn bg-lab-indigo text-white p-3 rounded-xl text-left flex items-center gap-3">
+            <span class="text-2xl">⚔️</span>
+            <div>
+              <div class="font-display font-bold text-sm sm:text-base">Competencia por Turnos</div>
+              <div class="text-xs text-indigo-100">Cada jugador resuelve y rota el turno en la tabla</div>
+            </div>
+          </button>
+          <button type="button" id="session-mode-solo" onclick="setSessionMode('solo')" class="tactile-btn bg-white text-slate-800 p-3 rounded-xl text-left flex items-center gap-3">
+            <span class="text-2xl">🧘</span>
+            <div>
+              <div class="font-display font-bold text-sm sm:text-base">Práctica Individual</div>
+              <div class="text-xs text-slate-500">Enfócate en tu propio puntaje y racha</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario Agregar Jugador -->
+      <form onsubmit="handleAddPlayerForm(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 mb-5">
+        <label for="player-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
+          Nombre del Estudiante / Competidor
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <input
+            id="player-name-input"
+            type="text"
+            maxlength="24"
+            placeholder="Ej. Valentina Gómez, Mateo..."
+            class="flex-1 bg-white border-2 border-slate-300 focus:border-lab-indigo focus:outline-none rounded-xl px-3.5 py-2.5 font-bold text-slate-900 text-sm sm:text-base"
+          />
+          <div id="avatar-picker" class="flex items-center justify-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2 py-1.5">
+            <!-- Avatares generados por JS -->
+          </div>
+          <button type="submit" class="tactile-btn bg-lab-teal text-white px-4 py-2.5 rounded-xl font-display font-bold text-sm sm:text-base shrink-0">
+            + Agregar
+          </button>
+        </div>
+        <p id="player-form-error" class="hidden text-xs font-bold text-lab-rose mt-2">
+          Por favor escribe un nombre válido (al menos 2 caracteres).
+        </p>
+      </form>
+
+      <!-- Lista de Jugadores Registrados -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+            Jugadores en la Sala (<span id="modal-player-count">0</span>)
+          </span>
+          <button type="button" onclick="addDemoRival()" class="text-xs font-extrabold text-lab-indigo hover:underline">
+            + Añadir rival rápido ("Prof. Invitado")
+          </button>
+        </div>
+        <div id="modal-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1">
+          <!-- Renderizado por JS -->
+        </div>
+      </div>
+
+      <!-- Botón Iniciar / Continuar -->
+      <button type="button" id="btn-start-session" onclick="startOrResumeSession()" class="tactile-btn w-full bg-lab-indigo text-white py-3.5 rounded-xl font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2">
+        <span>🚀 Comenzar Práctica / Arena</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- BARRA SUPERIOR ACADÉMICA -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2.5 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <!-- Marca -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-lab-indigo text-white font-mono font-bold text-base flex items-center justify-center shadow-sm border border-slate-900">
+          ≤ℝ
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-none">
+              Inecuación<span class="text-lab-indigo">Lab</span> <span class="text-xs font-mono bg-indigo-50 text-lab-indigo border border-indigo-200 px-1.5 py-0.5 rounded-md">U</span>
+            </h1>
+            <span id="session-mode-pill" class="hidden sm:inline-flex text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+              ⚔️ Competencia
+            </span>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-500 hidden sm:block">Resolución de Inecuaciones e Intervalos</p>
+        </div>
+      </div>
+
+      <!-- Jugador en Turno + Controles Rápidos -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Jugador Activo -->
+        <button type="button" onclick="openPlayersModal()" class="tactile-btn bg-indigo-50 text-slate-900 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold" title="Gestionar jugadores o cambiar turno">
+          <span id="header-active-avatar" class="text-base">🎓</span>
+          <span id="header-active-name" class="max-w-[110px] sm:max-w-[150px] truncate">Estudiante</span>
+          <span class="text-[10px] font-extrabold bg-white border border-slate-300 px-1.5 py-0.5 rounded-md text-slate-600 hidden md:inline">Cambiar</span>
+        </button>
+
+        <!-- Puntaje del Jugador Activo -->
+        <div class="flex items-center gap-1.5 bg-slate-900 text-white rounded-xl px-3 py-1.5 text-xs sm:text-sm font-mono font-bold">
+          <span>🏆</span>
+          <span id="header-active-score">0</span>
+          <span class="text-amber-300 text-xs" id="header-active-streak">🔥0</span>
+        </div>
+
+        <!-- Botón Jugadores / Tabla -->
+        <button type="button" onclick="openPlayersModal()" class="tactile-btn bg-white text-slate-800 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1">
+          <span>👥</span>
+          <span class="hidden sm:inline">Jugadores</span>
+        </button>
+
+        <!-- Botón Sonido Sintetizado -->
+        <button type="button" id="btn-sound" onclick="toggleSound()" title="Activar / Silenciar Sonido" class="tactile-btn bg-white p-2 rounded-xl text-slate-800 flex items-center justify-center">
+          <span id="sound-icon" class="text-base sm:text-lg">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-4 sm:px-6 sm:py-6 flex flex-col gap-5">
+
+    <!-- CONFIGURACIÓN ACADÉMICA: Tema Universitario, Dificultad y Modo de Respuesta -->
+    <section class="acad-card p-3.5 sm:p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3.5">
+      <!-- Tema de Inecuaciones -->
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">1. Tema de Inecuaciones</span>
+        <div class="flex flex-wrap gap-1.5" id="topic-selector">
+          <button type="button" data-topic="mixed" class="topic-btn tactile-btn bg-lab-indigo text-white px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">⚛️ Mixto</button>
+          <button type="button" data-topic="linear" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">📏 Lineales</button>
+          <button type="button" data-topic="quadratic" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm"> parabola Cuadráticas</button>
+          <button type="button" data-topic="abs" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">|x| Valor Absoluto</button>
+          <button type="button" data-topic="rational" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">➗ Racionales / Dobles</button>
+        </div>
+      </div>
+
+      <!-- Nivel Universitario -->
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">2. Nivel</span>
+        <div class="flex flex-wrap gap-1.5" id="diff-selector">
+          <button type="button" data-diff="basic" class="diff-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs">Básico Univ.</button>
+          <button type="button" data-diff="intermediate" class="diff-btn tactile-btn bg-amber-100 text-slate-900 px-3 py-1.5 rounded-xl font-bold text-xs">Intermedio</button>
+          <button type="button" data-diff="challenge" class="diff-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs">🔥 Desafío (Examen)</button>
+        </div>
+      </div>
+
+      <!-- Modo de Respuesta -->
+      <div class="flex flex-col gap-1">
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">3. Respuesta</span>
+        <div class="flex gap-1.5" id="mode-selector">
+          <button type="button" data-mode="choice" class="mode-btn tactile-btn bg-lab-teal text-white px-3 py-1.5 rounded-xl font-bold text-xs">🎯 Opción Múltiple</button>
+          <button type="button" data-mode="keypad" class="mode-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs">⌨️ Teclado Táctil</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUERPO DE TRABAJO: Columna Izquierda (Mascota + Tabla de Posiciones) | Columna Derecha (Problema + Respuesta + Pasos) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- COLUMNA IZQUIERDA (4 cols) -->
+      <aside class="lg:col-span-4 flex flex-col gap-5">
+
+        <!-- MASCOTA SVG ACADÉMICA ("Prof. Gauss") -->
+        <section class="acad-card p-4 sm:p-5 flex flex-col items-center text-center">
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200">
+              Asistente: Prof. Gauss
+            </span>
+            <span id="mascot-status-badge" class="text-xs font-extrabold text-lab-indigo">En guardia</span>
+          </div>
+
+          <div id="mascot-click-area" onclick="interactWithMascot()" class="my-1.5 cursor-pointer select-none" title="Haz clic para pedir un consejo al Prof. Gauss">
+            <svg id="gauss-svg" class="w-32 h-32 sm:w-36 sm:h-36 gauss-idle" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Sombra -->
+              <ellipse cx="90" cy="166" rx="44" ry="7" fill="#E2E8F0" />
+
+              <!-- Cuerpo académico -->
+              <path d="M46 94C46 58 64 38 90 38C116 38 134 58 134 94C134 132 116 154 90 154C64 154 46 132 46 94Z" fill="#4F46E5" stroke="#0F172A" stroke-width="3.5"/>
+
+              <!-- Plumas superiores -->
+              <path d="M53 52L42 28L68 43Z" fill="#4338CA" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M127 52L138 28L112 43Z" fill="#4338CA" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
+
+              <!-- Birrete universitario -->
+              <polygon points="90,13 45,29 90,43 135,29" fill="#0F172A" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M65 36V45C65 45 76 50 90 50C104 50 115 45 115 45V36" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+              <path d="M128 31V49" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="128" cy="51" r="3.5" fill="#F59E0B" stroke="#0F172A" stroke-width="1.5"/>
+
+              <!-- Pecho claro con símbolo de desigualdad -->
+              <path d="M63 103C63 85 75 75 90 75C105 75 117 85 117 103C117 128 105 146 90 146C75 146 63 128 63 103Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="3"/>
+              <text x="90" y="118" text-anchor="middle" fill="#4F46E5" font-family="JetBrains Mono, monospace" font-weight="700" font-size="22">≤</text>
+
+              <!-- Alas -->
+              <path class="gauss-wing-l" d="M47 86C31 94 28 116 38 130C45 138 52 128 52 114" fill="#3730A3" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+              <path class="gauss-wing-r" d="M133 86C149 94 152 116 142 130C135 138 128 128 128 114" fill="#3730A3" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+
+              <!-- Patas -->
+              <path d="M72 153V161M66 161H78" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+              <path d="M108 153V161M102 161H114" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+
+              <!-- Ojos -->
+              <circle cx="71" cy="66" r="17" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+              <circle cx="109" cy="66" r="17" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
+
+              <!-- Gafas rectangulares de investigador -->
+              <rect x="52" y="54" width="36" height="24" rx="6" stroke="#F59E0B" stroke-width="2.8" fill="none"/>
+              <rect x="92" y="54" width="36" height="24" rx="6" stroke="#F59E0B" stroke-width="2.8" fill="none"/>
+              <line x1="88" y1="65" x2="92" y2="65" stroke="#0F172A" stroke-width="3.5"/>
+
+              <!-- Pupilas Normales -->
+              <g id="gauss-eyes-normal" class="gauss-eyelid">
+                <circle cx="72" cy="66" r="7" fill="#0F172A"/>
+                <circle cx="74.5" cy="63.5" r="2.3" fill="#FFFFFF"/>
+                <circle cx="108" cy="66" r="7" fill="#0F172A"/>
+                <circle cx="110.5" cy="63.5" r="2.3" fill="#FFFFFF"/>
+              </g>
+
+              <!-- Ojos Felices -->
+              <g id="gauss-eyes-happy" class="hidden">
+                <path d="M62 68C65 61 77 61 80 68" stroke="#0F172A" stroke-width="3.8" stroke-linecap="round"/>
+                <path d="M100 68C103 61 115 61 118 68" stroke="#0F172A" stroke-width="3.8" stroke-linecap="round"/>
+              </g>
+
+              <!-- Ojos Analíticos / Error -->
+              <g id="gauss-eyes-sad" class="hidden">
+                <circle cx="71" cy="67" r="5.5" fill="#0F172A"/>
+                <circle cx="109" cy="67" r="5.5" fill="#0F172A"/>
+                <line x1="57" y1="50" x2="78" y2="47" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                <line x1="123" y1="50" x2="102" y2="47" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Pico -->
+              <path d="M84 74L96 74L90 85Z" fill="#F59E0B" stroke="#0F172A" stroke-width="2.8" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-left">
+            <p id="gauss-message" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
+              ¡Bienvenido al laboratorio! Recuerda: si multiplicas o divides ambos lados de una inecuación por un número negativo, el sentido de la desigualdad se invierte.
+            </p>
+          </div>
+
+          <div class="w-full mt-3 flex items-center justify-between text-xs font-bold text-slate-500">
+            <span id="turn-indicator-text">Turno actual</span>
+            <button type="button" onclick="requestStepHint()" class="text-lab-indigo hover:underline font-extrabold">
+              Ver pista / pasos →
+            </button>
+          </div>
+        </section>
+
+        <!-- TABLA DE POSICIONES (LEADERBOARD) -->
+        <section class="acad-card p-4 sm:p-5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🏅</span>
+              <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Tabla de Posiciones</h2>
+            </div>
+            <button type="button" onclick="openPlayersModal()" class="text-xs font-extrabold text-lab-indigo hover:underline">
+              + Jugadores
+            </button>
+          </div>
+
+          <div id="leaderboard-list" class="flex flex-col gap-2">
+            <!-- Renderizado por JS -->
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- COLUMNA DERECHA (8 cols) -->
+      <div class="lg:col-span-8 flex flex-col gap-5">
+
+        <!-- TARJETA PRINCIPAL DE LA INECUACIÓN -->
+        <section class="acad-card p-5 sm:p-7">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="problem-topic-badge" class="bg-indigo-50 text-lab-indigo border border-indigo-200 font-extrabold text-xs px-3 py-1 rounded-full">
+                Inecuación Lineal
+              </span>
+              <span id="problem-diff-badge" class="bg-amber-50 text-amber-800 border border-amber-200 font-extrabold text-xs px-2.5 py-1 rounded-full">
+                Intermedio
+              </span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-500">
+              Turno de: <span id="board-active-player" class="text-slate-900">Estudiante</span> · Ejercicio #<span id="problem-num">1</span>
+            </div>
+          </div>
+
+          <!-- Expresión Matemática -->
+          <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-7 border-2 border-slate-900 shadow-inner flex flex-col items-center justify-center text-center min-h-[126px]">
+            <span class="text-[11px] font-mono uppercase tracking-widest text-indigo-300 mb-2">
+              Determina el conjunto solución en ℝ
+            </span>
+            <div id="inequality-display" class="math-expr text-2xl sm:text-4xl font-bold tracking-tight text-white break-words">
+              −3x + 7 ≥ 16
+            </div>
+          </div>
+
+          <!-- MODO 1: OPCIÓN MÚLTIPLE -->
+          <div id="choice-mode-panel" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Generado por JS -->
+          </div>
+
+          <!-- MODO 2: TECLADO NUMÉRICO TÁCTIL + CONSTRUCTOR DE INTERVALOS -->
+          <div id="keypad-mode-panel" class="hidden mt-6 flex flex-col gap-3.5">
+            <!-- Visor de Construcción de Respuesta -->
+            <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-3.5 sm:p-4">
+              <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
+                <span>Tu Intervalo / Desigualdad</span>
+                <button type="button" onclick="clearKeypadBuffer()" class="text-lab-rose hover:underline">Limpiar todo</button>
+              </div>
+              <div id="keypad-formula-display" class="math-expr min-h-[44px] bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-lg sm:text-xl font-bold text-slate-900 flex items-center justify-between">
+                <span id="keypad-buffer-text" class="break-all text-slate-800"></span>
+                <span id="keypad-placeholder" class="text-slate-400 font-sans text-sm font-semibold">Usa el teclado táctil para escribir el intervalo...</span>
+              </div>
+              <p class="text-[11px] text-slate-500 font-semibold mt-1.5">
+                Ejemplo de formato: <span class="font-mono text-slate-700">(−∞, 3]</span>, <span class="font-mono text-slate-700">(−2, 4)</span>, <span class="font-mono text-slate-700">(−∞, −1) ∪ [2, ∞)</span> o <span class="font-mono text-slate-700">x &gt; 5</span>
+              </p>
+            </div>
+
+            <!-- Chips Matemáticos para Intervalos y Desigualdades -->
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+              <button type="button" onclick="insertToken('(')" class="tactile-btn bg-indigo-50 text-lab-indigo py-2 rounded-xl font-mono font-bold text-base">(</button>
+              <button type="button" onclick="insertToken(')')" class="tactile-btn bg-indigo-50 text-lab-indigo py-2 rounded-xl font-mono font-bold text-base">)</button>
+              <button type="button" onclick="insertToken('[')" class="tactile-btn bg-teal-50 text-lab-teal py-2 rounded-xl font-mono font-bold text-base">[</button>
+              <button type="button" onclick="insertToken(']')" class="tactile-btn bg-teal-50 text-lab-teal py-2 rounded-xl font-mono font-bold text-base">]</button>
+              <button type="button" onclick="insertToken(' ∪ ')" class="tactile-btn bg-amber-50 text-amber-900 py-2 rounded-xl font-mono font-bold text-base" title="Unión">∪</button>
+              <button type="button" onclick="insertToken('−∞')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-xs sm:text-sm" title="Menos infinito">−∞</button>
+              <button type="button" onclick="insertToken('∞')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-base" title="Infinito">∞</button>
+              <button type="button" onclick="insertToken('x ')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-sm">x</button>
+              <button type="button" onclick="insertToken(' ≤ ')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-sm">≤</button>
+              <button type="button" onclick="insertToken(' ≥ ')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-sm">≥</button>
+            </div>
+
+            <!-- Teclado Numérico Táctil Principal -->
+            <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+              <button type="button" onclick="insertToken('1')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">1</button>
+              <button type="button" onclick="insertToken('2')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">2</button>
+              <button type="button" onclick="insertToken('3')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">3</button>
+              <button type="button" onclick="insertToken('4')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">4</button>
+              <button type="button" onclick="insertToken('5')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">5</button>
+              <button type="button" onclick="backspaceKeypad()" class="tactile-btn bg-amber-100 text-slate-900 py-3 rounded-xl font-bold text-sm">⌫ Borrar</button>
+
+              <button type="button" onclick="insertToken('6')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">6</button>
+              <button type="button" onclick="insertToken('7')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">7</button>
+              <button type="button" onclick="insertToken('8')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">8</button>
+              <button type="button" onclick="insertToken('9')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">9</button>
+              <button type="button" onclick="insertToken('0')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">0</button>
+              <button type="button" onclick="insertToken('−')" class="tactile-btn bg-rose-50 text-lab-rose py-3 rounded-xl font-mono font-bold text-xl" title="Signo menos">−</button>
+
+              <button type="button" onclick="insertToken('/')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base" title="Fracción">/</button>
+              <button type="button" onclick="insertToken('.')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">.</button>
+              <button type="button" onclick="insertToken(', ')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">,</button>
+              <button type="button" onclick="insertToken(' < ')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">&lt;</button>
+              <button type="button" onclick="insertToken(' > ')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">&gt;</button>
+              <button type="button" onclick="insertToken('Ø')" class="tactile-btn bg-purple-50 text-lab-violet py-2.5 rounded-xl font-mono font-bold text-base" title="Conjunto vacío">Ø</button>
+            </div>
+
+            <button type="button" id="btn-submit-keypad" onclick="submitKeypadSolution()" class="tactile-btn w-full bg-lab-indigo text-white py-3.5 rounded-xl font-display font-bold text-base sm:text-lg">
+              ✅ Validar Conjunto Solución
+            </button>
+          </div>
+
+          <!-- BANNER DE RETROALIMENTACIÓN INMEDIATA -->
+          <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl border-2 flex flex-col sm:flex-row items-center justify-between gap-3 step-anim">
+            <div class="flex items-center gap-3 text-center sm:text-left">
+              <span id="feedback-emoji" class="text-3xl">🎯</span>
+              <div>
+                <h3 id="feedback-heading" class="font-display font-bold text-base sm:text-lg text-slate-900">¡Correcto!</h3>
+                <p id="feedback-detail" class="text-xs sm:text-sm font-semibold text-slate-700"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openStepsExplanation()" class="tactile-btn bg-white text-slate-800 px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm">
+                📘 Ver Pasos
+              </button>
+              <button type="button" onclick="advanceTurnAndQuestion()" class="tactile-btn bg-amber-300 text-slate-900 px-4 py-2.5 rounded-xl font-display font-bold text-sm sm:text-base">
+                Siguiente Turno →
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RETROALIMENTACIÓN VISUAL PASO A PASO -->
+        <section id="steps-card" class="hidden acad-card p-5 sm:p-6 border-indigo-300 step-anim">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-lab-indigo text-white font-mono font-bold text-sm flex items-center justify-center">∂</span>
+              <div>
+                <h2 class="font-display font-bold text-lg text-slate-900">Resolución Paso a Paso</h2>
+                <p class="text-xs text-slate-500 font-semibold">Análisis algebraico, puntos críticos y notación de intervalos</p>
+              </div>
+            </div>
+            <button type="button" onclick="document.getElementById('steps-card').classList.add('hidden')" class="text-xs font-extrabold text-slate-400 hover:text-slate-700 px-2 py-1">
+              ✕ Ocultar
+            </button>
+          </div>
+
+          <div id="steps-list" class="flex flex-col gap-3">
+            <!-- Pasos renderizados por JS -->
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. MOTOR DE SONIDO SINTETIZADO (Web Audio API)
+     * =========================================================================
+     */
+    const AudioFX = (() => {
+      let ctx = null;
+      let soundOn = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+
+      function tone(freq, type = 'sine', duration = 0.11, vol = 0.14, delay = 0) {
+        if (!soundOn) return;
+        ensureCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        toggle: () => {
+          soundOn = !soundOn;
+          if (soundOn) tone(587.33, 'triangle', 0.1, 0.12);
+          return soundOn;
+        },
+        click: () => tone(460, 'triangle', 0.055, 0.09),
+        key: () => tone(620, 'sine', 0.065, 0.11),
+        correct: () => {
+          tone(523.25, 'triangle', 0.13, 0.16, 0);
+          tone(659.25, 'triangle', 0.13, 0.16, 0.08);
+          tone(783.99, 'triangle', 0.15, 0.16, 0.16);
+          tone(1046.50, 'sine', 0.26, 0.18, 0.24);
+        },
+        wrong: () => {
+          tone(293.66, 'sawtooth', 0.17, 0.09, 0);
+          tone(220.00, 'sawtooth', 0.24, 0.09, 0.14);
+        },
+        turn: () => {
+          tone(440, 'sine', 0.09, 0.1, 0);
+          tone(554.37, 'sine', 0.12, 0.1, 0.08);
+        },
+        hoot: () => {
+          tone(392.00, 'sine', 0.13, 0.12, 0);
+          tone(523.25, 'sine', 0.18, 0.12, 0.12);
+        }
+      };
+    })();
+
+    function toggleSound() {
+      const on = AudioFX.toggle();
+      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+    }
+
+    /**
+     * =========================================================================
+     * 2. ESTADO GLOBAL Y GESTIÓN MULTIJUGADOR / TABLA DE POSICIONES
+     * =========================================================================
+     */
+    const AVATARS = ['🎓', '📐', '🧠', '🚀', '🦉', '⚡'];
+
+    const appState = {
+      sessionMode: 'competition', // 'competition' | 'solo'
+      selectedAvatar: '🎓',
+      players: [],
+      activePlayerIndex: 0,
+
+      topic: 'mixed',        // 'mixed' | 'linear' | 'quadratic' | 'abs' | 'rational'
+      difficulty: 'intermediate', // 'basic' | 'intermediate' | 'challenge'
+      answerMode: 'choice',  // 'choice' | 'keypad'
+
+      currentProblem: null,
+      questionCount: 1,
+      answered: false,
+      keypadBuffer: ''
+    };
+
+    function renderAvatarPicker() {
+      const picker = document.getElementById('avatar-picker');
+      picker.innerHTML = AVATARS.map(av => {
+        const active = av === appState.selectedAvatar;
+        return `
+          <button type="button" onclick="selectAvatar('${av}')" class="w-8 h-8 rounded-lg flex items-center justify-center text-base transition ${active ? 'bg-indigo-100 ring-2 ring-lab-indigo scale-105' : 'hover:bg-slate-100'}">
+            ${av}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectAvatar(av) {
+      AudioFX.click();
+      appState.selectedAvatar = av;
+      renderAvatarPicker();
+    }
+
+    function setSessionMode(mode) {
+      AudioFX.click();
+      appState.sessionMode = mode;
+      const compBtn = document.getElementById('session-mode-competition');
+      const soloBtn = document.getElementById('session-mode-solo');
+
+      if (mode === 'competition') {
+        compBtn.className = 'tactile-btn bg-lab-indigo text-white p-3 rounded-xl text-left flex items-center gap-3';
+        soloBtn.className = 'tactile-btn bg-white text-slate-800 p-3 rounded-xl text-left flex items-center gap-3';
+      } else {
+        soloBtn.className = 'tactile-btn bg-lab-teal text-white p-3 rounded-xl text-left flex items-center gap-3';
+        compBtn.className = 'tactile-btn bg-white text-slate-800 p-3 rounded-xl text-left flex items-center gap-3';
+      }
+      updateSessionModeBadge();
+    }
+
+    function updateSessionModeBadge() {
+      const pill = document.getElementById('session-mode-pill');
+      if (appState.sessionMode === 'competition') {
+        pill.textContent = '⚔️ Competencia';
+        pill.className = 'hidden sm:inline-flex text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+      } else {
+        pill.textContent = '🧘 Práctica';
+        pill.className = 'hidden sm:inline-flex text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300';
+      }
+    }
+
+    function addPlayer(name, avatar) {
+      const clean = name.trim();
+      if (clean.length < 2) return false;
+      appState.players.push({
+        id: Date.now() + Math.random(),
+        name: clean,
+        avatar: avatar || AVATARS[appState.players.length % AVATARS.length],
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        correct: 0,
+        attempts: 0
+      });
+      renderPlayersModalList();
+      renderLeaderboard();
+      updateActivePlayerHeader();
+      return true;
+    }
+
+    function handleAddPlayerForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('player-name-input');
+      const errEl = document.getElementById('player-form-error');
+      const ok = addPlayer(input.value, appState.selectedAvatar);
+      if (!ok) {
+        AudioFX.wrong();
+        errEl.classList.remove('hidden');
+        return;
+      }
+      AudioFX.click();
+      errEl.classList.add('hidden');
+      input.value = '';
+      input.focus();
+    }
+
+    function addDemoRival() {
+      AudioFX.click();
+      const rivals = ['Sofía M.', 'Andrés R.', 'Camila T.', 'Lucas V.', 'Mariana P.'];
+      const used = new Set(appState.players.map(p => p.name));
+      const candidate = rivals.find(r => !used.has(r)) || `Retador ${appState.players.length + 1}`;
+      addPlayer(candidate, AVATARS[(appState.players.length + 2) % AVATARS.length]);
+    }
+
+    function removePlayer(index) {
+      if (appState.players.length <= 1) return;
+      AudioFX.click();
+      appState.players.splice(index, 1);
+      if (appState.activePlayerIndex >= appState.players.length) {
+        appState.activePlayerIndex = 0;
+      }
+      renderPlayersModalList();
+      renderLeaderboard();
+      updateActivePlayerHeader();
+    }
+
+    function setActivePlayer(index) {
+      if (index < 0 || index >= appState.players.length) return;
+      AudioFX.turn();
+      appState.activePlayerIndex = index;
+      updateActivePlayerHeader();
+      renderLeaderboard();
+      renderPlayersModalList();
+    }
+
+    function renderPlayersModalList() {
+      const list = document.getElementById('modal-players-list');
+      document.getElementById('modal-player-count').textContent = appState.players.length;
+
+      if (appState.players.length === 0) {
+        list.innerHTML = `
+          <div class="col-span-full text-center py-4 text-sm font-semibold text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+            Aún no hay estudiantes registrados. Escribe un nombre arriba para comenzar.
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = appState.players.map((p, idx) => {
+        const isCurrent = idx === appState.activePlayerIndex;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl border ${isCurrent ? 'border-lab-indigo bg-indigo-50/70' : 'border-slate-200 bg-white'}">
+            <button type="button" onclick="setActivePlayer(${idx})" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+              <span class="text-xl">${p.avatar}</span>
+              <div class="truncate">
+                <div class="font-bold text-sm text-slate-900 truncate">${escapeHTML(p.name)}</div>
+                <div class="text-[11px] font-mono text-slate-500">${p.score} pts · Racha ${p.streak}</div>
+              </div>
+            </button>
+            <div class="flex items-center gap-1.5 ml-2">
+              ${isCurrent ? '<span class="text-[10px] font-extrabold bg-lab-indigo text-white px-2 py-0.5 rounded-full">Turno</span>' : ''}
+              ${appState.players.length > 1 ? `<button type="button" onclick="removePlayer(${idx})" class="text-xs text-slate-400 hover:text-lab-rose px-1.5 py-0.5 font-bold" title="Eliminar">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getActivePlayer() {
+      return appState.players[appState.activePlayerIndex] || {
+        name: 'Estudiante',
+        avatar: '🎓',
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        correct: 0,
+        attempts: 0
+      };
+    }
+
+    function updateActivePlayerHeader() {
+      const active = getActivePlayer();
+      document.getElementById('header-active-avatar').textContent = active.avatar;
+      document.getElementById('header-active-name').textContent = active.name;
+      document.getElementById('header-active-score').textContent = active.score;
+      document.getElementById('header-active-streak').textContent = `🔥${active.streak}`;
+      document.getElementById('board-active-player').textContent = `${active.avatar} ${active.name}`;
+      document.getElementById('turn-indicator-text').textContent = `Turno: ${active.name}`;
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboard-list');
+      if (appState.players.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 font-semibold">Sin jugadores registrados.</p>';
+        return;
+      }
+
+      // Ordenar por puntaje descendente, luego precisión
+      const ranked = appState.players
+        .map((p, originalIdx) => ({ ...p, originalIdx }))
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          const accA = a.attempts ? a.correct / a.attempts : 0;
+          const accB = b.attempts ? b.correct / b.attempts : 0;
+          return accB - accA;
+        });
+
+      const medals = ['🥇', '🥈', '🥉'];
+
+      container.innerHTML = ranked.map((p, rankIdx) => {
+        const isTurn = p.originalIdx === appState.activePlayerIndex;
+        const acc = p.attempts > 0 ? Math.round((p.correct / p.attempts) * 100) : 0;
+        const posLabel = medals[rankIdx] || `#${rankIdx + 1}`;
+
+        return `
+          <div onclick="setActivePlayer(${p.originalIdx})" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl border transition ${isTurn ? 'border-lab-indigo bg-indigo-50/80 ring-1 ring-lab-indigo/30' : 'border-slate-200 bg-white hover:bg-slate-50'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono font-bold text-sm w-6 text-center">${posLabel}</span>
+              <span class="text-lg">${p.avatar}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-sm text-slate-900 truncate">${escapeHTML(p.name)}</span>
+                  ${isTurn ? '<span class="text-[10px] font-extrabold bg-lab-indigo text-white px-1.5 py-0.2 rounded">TURNO</span>' : ''}
+                </div>
+                <div class="text-[11px] font-semibold text-slate-500">
+                  Precisión ${acc}% · 🔥${p.streak}
+                </div>
+              </div>
+            </div>
+            <div class="font-mono font-bold text-sm sm:text-base text-slate-900 ml-2">
+              ${p.score} <span class="text-[11px] font-sans font-bold text-slate-400">pts</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPlayersModal() {
+      AudioFX.click();
+      renderAvatarPicker();
+      renderPlayersModalList();
+      if (appState.players.length > 0) {
+        document.getElementById('btn-close-players-modal').classList.remove('hidden');
+      }
+      document.getElementById('players-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('player-name-input').focus(), 80);
+    }
+
+    function closePlayersModalIfReady() {
+      if (appState.players.length > 0) {
+        AudioFX.click();
+        document.getElementById('players-modal').classList.add('hidden');
+      }
+    }
+
+    function startOrResumeSession() {
+      const input = document.getElementById('player-name-input');
+      if (appState.players.length === 0) {
+        const added = addPlayer(input.value, appState.selectedAvatar);
+        if (!added) {
+          AudioFX.wrong();
+          document.getElementById('player-form-error').classList.remove('hidden');
+          input.focus();
+          return;
+        }
+      }
+      AudioFX.turn();
+      document.getElementById('player-form-error').classList.add('hidden');
+      document.getElementById('players-modal').classList.add('hidden');
+      updateActivePlayerHeader();
+      renderLeaderboard();
+      if (!appState.currentProblem) {
+        appState.currentProblem = generateInequalityProblem();
+        renderProblemUI();
+      }
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /**
+     * =========================================================================
+     * 3. GENERADOR UNIVERSITARIO DE INECUACIONES Y SOLUCIONADOR PASO A PASO
+     * =========================================================================
+     */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function fmtNum(n) {
+      return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+    }
+
+    function fmtSignedTerm(coeff, varStr = 'x') {
+      if (coeff === 1) return `+ ${varStr}`;
+      if (coeff === -1) return `− ${varStr}`;
+      if (coeff > 0) return `+ ${coeff}${varStr}`;
+      return `− ${Math.abs(coeff)}${varStr}`;
+    }
+
+    function fmtSignedConst(c) {
+      if (c > 0) return `+ ${c}`;
+      if (c < 0) return `− ${Math.abs(c)}`;
+      return '';
+    }
+
+    function flipSign(sym) {
+      const map = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
+      return map[sym] || sym;
+    }
+
+    /**
+     * Normaliza cadenas de intervalos o desigualdades ingresadas por el usuario
+     * para validar con inteligencia en el teclado táctil.
+     */
+    function normalizeMathString(str) {
+      return str
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/−/g, '-')
+        .replace(/–/g, '-')
+        .replace(/≤/g, '<=')
+        .replace(/≥/g, '>=')
+        .replace(/∪/g, 'u')
+        .replace(/infinito/g, 'inf')
+        .replace(/∞/g, 'inf')
+        .replace(/∅/g, 'empty')
+        .replace(/ø/g, 'empty');
+    }
+
+    function generateInequalityProblem() {
+      const topics = ['linear', 'quadratic', 'abs', 'rational'];
+      const topic = appState.topic === 'mixed' ? pick(topics) : appState.topic;
+
+      if (topic === 'linear') return genLinearProblem();
+      if (topic === 'quadratic') return genQuadraticProblem();
+      if (topic === 'abs') return genAbsProblem();
+      return genRationalProblem();
+    }
+
+    // --- 3A. INECUACIONES LINEALES (incluyendo inversión de signo con coeficiente negativo) ---
+    function genLinearProblem() {
+      const diff = appState.difficulty;
+      const syms = ['<', '≤', '>', '≥'];
+      const sym = pick(syms);
+
+      // En intermedio/desafío favorecemos coeficiente resultante negativo para practicar inversión de signo
+      let a = randInt(2, diff === 'basic' ? 5 : 8);
+      if (diff !== 'basic' && Math.random() < 0.65) a = -a;
+
+      let c = diff === 'basic' ? 0 : randInt(1, 5);
+      if (diff === 'challenge' && Math.random() < 0.5) c = -c;
+
+      // Queremos solución limpia: x = root (entero o medio)
+      const root = randInt(-6, 6);
+      // Ecuación base: a*x + b_left sym c*x + d_right
+      // Elegimos b_left y calculamos d_right para que la solución sea exactamente root
+      const bLeft = randInt(-9, 9);
+      const netCoeff = a - c; // (a - c)x sym (dRight - bLeft)
+      const rhsVal = netCoeff * root;
+      const dRight = rhsVal + bLeft;
+
+      const leftExpr = c !== 0
+        ? `${fmtNum(a)}x ${fmtSignedConst(bLeft)}`
+        : `${fmtNum(a)}x ${fmtSignedConst(bLeft)}`;
+      const rightExpr = c !== 0
+        ? `${fmtNum(c)}x ${fmtSignedConst(dRight)}`
+        : `${fmtNum(dRight)}`;
+
+      const display = `${leftExpr} ${sym} ${rightExpr}`;
+
+      // Resolver: netCoeff * x sym rhsVal
+      let finalSym = sym;
+      let flipped = false;
+      if (netCoeff < 0) {
+        finalSym = flipSign(sym);
+        flipped = true;
+      }
+
+      const absCoeff = Math.abs(netCoeff);
+      const fracStr = absCoeff === 1
+        ? fmtNum(root)
+        : (rhsVal % absCoeff === 0 ? fmtNum(rhsVal / absCoeff) : `${fmtNum(rhsVal)}/${absCoeff}`);
+
+      const exactVal = rhsVal / netCoeff;
+      const closed = finalSym === '≤' || finalSym === '≥';
+      const isUpper = finalSym === '<' || finalSym === '≤';
+
+      const correctInterval = isUpper
+        ? `(−∞, ${fracStr}${closed ? ']' : ')'}`
+        : `[${closed ? '' : ''}${closed ? '[' : '('}${fracStr}, ∞)`;
+
+      // Corregir paréntesis/corchete izquierdo cuando es inferior
+      const cleanCorrect = isUpper
+        ? `(−∞, ${fracStr}${closed ? ']' : ')'}`
+        : `${closed ? '[' : '('}${fracStr}, ∞)`;
+
+      // Distractores universitarios típicos:
+      // 1. Olvidar invertir el signo al dividir entre negativo
+      const wrongFlipSym = flipped ? sym : flipSign(sym);
+      const wrongClosed = wrongFlipSym === '≤' || wrongFlipSym === '≥';
+      const wrongIsUpper = wrongFlipSym === '<' || wrongFlipSym === '≤';
+      const dist1 = wrongIsUpper
+        ? `(−∞, ${fracStr}${wrongClosed ? ']' : ')'}`
+        : `${wrongClosed ? '[' : '('}${fracStr}, ∞)`;
+
+      // 2. Error en frontera abierta/cerrada
+      const dist2 = isUpper
+        ? `(−∞, ${fracStr}${!closed ? ']' : ')'}`
+        : `${!closed ? '[' : '('}${fracStr}, ∞)`;
+
+      // 3. Desplazamiento en el valor crítico
+      const altVal = fmtNum(root + (isUpper ? 1 : -1));
+      const dist3 = isUpper
+        ? `(−∞, ${altVal}${closed ? ']' : ')'}`
+        : `${closed ? '[' : '('}${altVal}, ∞)`;
+
+      const options = buildFourOptions(cleanCorrect, [dist1, dist2, dist3]);
+
+      const acceptedAliases = [
+        cleanCorrect,
+        isUpper ? `x ${finalSym} ${fracStr}` : `x ${finalSym} ${fracStr}`,
+        `${fracStr} ${finalSym === '<' ? '>' : finalSym === '≤' ? '≥' : finalSym === '>' ? '<' : '≤'} x`
+      ];
+
+      const steps = [
+        {
+          title: 'Agrupar términos semejantes (variables a un lado, constantes al otro)',
+          desc: 'Restamos o sumamos términos en ambos miembros manteniendo la desigualdad.',
+          code: `${fmtNum(netCoeff)}x ${finalSym} ${fmtNum(rhsVal)}`
+        },
+        {
+          title: flipped ? '¡Atención! Dividir entre un coeficiente negativo invierte el signo' : 'Despejar la variable x',
+          desc: flipped
+            ? `Como el coeficiente de x es ${fmtNum(netCoeff)} < 0, al dividir entre ${fmtNum(netCoeff)} cambiamos "${sym}" por "${finalSym}".`
+            : `Dividimos ambos lados entre ${fmtNum(netCoeff)} sin cambiar el sentido de la desigualdad.`,
+          code: `x ${finalSym} ${fracStr}`
+        },
+        {
+          title: 'Escribir en notación de intervalos',
+          desc: `El extremo en ${fracStr} es ${closed ? 'cerrado [ ] porque incluye igualdad' : 'abierto ( ) porque la desigualdad es estricta'}.`,
+          code: cleanCorrect
+        }
+      ];
+
+      return {
+        topicLabel: 'Inecuación Lineal',
+        display,
+        correctAnswer: cleanCorrect,
+        acceptedAliases,
+        options,
+        steps
+      };
+    }
+
+    // --- 3B. INECUACIONES CUADRÁTICAS (Factorización y cementerio de signos) ---
+    function genQuadraticProblem() {
+      const diff = appState.difficulty;
+      const syms = ['<', '≤', '>', '≥'];
+      const sym = pick(syms);
+
+      // Raíces reales r1 < r2
+      let r1 = randInt(-5, 2);
+      let r2 = r1 + randInt(2, diff === 'basic' ? 4 : 6);
+      const lead = diff === 'challenge' && Math.random() < 0.4 ? -1 : 1;
+
+      // Expandir lead * (x - r1)(x - r2) = lead * (x^2 - (r1+r2)x + r1*r2)
+      const s = r1 + r2;
+      const p = r1 * r2;
+      const bCoeff = -lead * s;
+      const cCoeff = lead * p;
+
+      const aStr = lead === 1 ? 'x²' : '−x²';
+      const bStr = bCoeff !== 0 ? ` ${fmtSignedTerm(bCoeff, 'x')}` : '';
+      const cStr = cCoeff !== 0 ? ` ${fmtSignedConst(cCoeff)}` : '';
+      const display = `${aStr}${bStr}${cStr} ${sym} 0`;
+
+      // Si lead = -1, multiplicamos por -1 e invertimos desigualdad para leer signos fácilmente
+      const effLead = lead < 0 ? 1 : 1;
+      const effSym = lead < 0 ? flipSign(sym) : sym;
+
+      const closed = effSym === '≤' || effSym === '≥';
+      const lBr = closed ? '[' : '(';
+      const rBr = closed ? ']' : ')';
+
+      // Para (x - r1)(x - r2) con r1 < r2:
+      // < o ≤ => intervalo acotado [r1, r2] o (r1, r2)
+      // > o ≥ => unión (−∞, r1] ∪ [r2, ∞) o (−∞, r1) ∪ (r2, ∞)
+      const isBounded = effSym === '<' || effSym === '≤';
+      const correctInterval = isBounded
+        ? `${lBr}${fmtNum(r1)}, ${fmtNum(r2)}${rBr}`
+        : `(−∞, ${fmtNum(r1)}${rBr} ∪ ${lBr}${fmtNum(r2)}, ∞)`;
+
+      const dist1 = !isBounded
+        ? `${lBr}${fmtNum(r1)}, ${fmtNum(r2)}${rBr}`
+        : `(−∞, ${fmtNum(r1)}${rBr} ∪ ${lBr}${fmtNum(r2)}, ∞)`;
+
+      const dist2 = isBounded
+        ? `(−∞, ${fmtNum(r1)}${rBr} ∪ ${lBr}${fmtNum(r2)}, ∞)`
+        : `(−∞, ${fmtNum(r2)}${rBr} ∪ ${lBr}${fmtNum(r1)}, ∞)`;
+
+      const dist3 = isBounded
+        ? `${lBr}${fmtNum(-r2)}, ${fmtNum(-r1)}${rBr}`
+        : `${lBr}${fmtNum(r1)}, ${fmtNum(r2)}${rBr}`;
+
+      const options = buildFourOptions(correctInterval, [dist1, dist2, dist3]);
+
+      const steps = [
+        {
+          title: 'Factorizar la expresión cuadrática y hallar raíces críticas',
+          desc: lead < 0
+            ? `Multiplicamos por −1 (invirtiendo "${sym}" a "${effSym}") y factorizamos:`
+            : 'Factorizamos el trinomio para identificar los puntos críticos:',
+          code: `(x ${fmtSignedConst(-r1)})(x ${fmtSignedConst(-r2)}) ${effSym} 0  →  x₁ = ${r1}, x₂ = ${r2}`
+        },
+        {
+          title: 'Análisis de signos en los tres intervalos de la recta real',
+          desc: `Evaluamos signos en (−∞, ${r1}), (${r1}, ${r2}) y (${r2}, ∞): el producto es positivo en los extremos y negativo entre ${r1} y ${r2}.`,
+          code: isBounded ? `Buscamos ≤ 0 / < 0 → Zona central entre ${r1} y ${r2}` : `Buscamos ≥ 0 / > 0 → Zonas exteriores a [${r1}, ${r2}]`
+        },
+        {
+          title: 'Fronteras y conjunto solución final',
+          desc: closed ? 'Como incluye igualdad, los extremos son cerrados [ ].' : 'Como es desigualdad estricta, los extremos son abiertos ( ).',
+          code: correctInterval
+        }
+      ];
+
+      return {
+        topicLabel: 'Inecuación Cuadrática',
+        display,
+        correctAnswer: correctInterval,
+        acceptedAliases: [correctInterval],
+        options,
+        steps
+      };
+    }
+
+    // --- 3C. VALOR ABSOLUTO |ax + b| < c  o  |ax + b| >= c ---
+    function genAbsProblem() {
+      const a = pick([1, 2, 3, 4]);
+      const b = randInt(-6, 6);
+      const c = randInt(2, 8);
+      const isLess = Math.random() < 0.55;
+      const closed = Math.random() < 0.5;
+      const sym = isLess ? (closed ? '≤' : '<') : (closed ? '≥' : '>');
+
+      // |ax + b| sym c
+      // Extremos de x: (-c - b)/a y (c - b)/a
+      const loRaw = (-c - b) / a;
+      const hiRaw = (c - b) / a;
+      const loStr = Number.isInteger(loRaw) ? fmtNum(loRaw) : `${fmtNum(-c - b)}/${a}`;
+      const hiStr = Number.isInteger(hiRaw) ? fmtNum(hiRaw) : `${fmtNum(c - b)}/${a}`;
+
+      const display = `|${a === 1 ? '' : a}x ${fmtSignedConst(b)}| ${sym} ${c}`;
+
+      const lBr = closed ? '[' : '(';
+      const rBr = closed ? ']' : ')';
+
+      let correctInterval;
+      let wrongTypeInterval;
+      if (isLess) {
+        correctInterval = `${lBr}${loStr}, ${hiStr}${rBr}`;
+        wrongTypeInterval = `(−∞, ${loStr}${rBr} ∪ ${lBr}${hiStr}, ∞)`;
+      } else {
+        correctInterval = `(−∞, ${loStr}${rBr} ∪ ${lBr}${hiStr}, ∞)`;
+        wrongTypeInterval = `${lBr}${loStr}, ${hiStr}${rBr}`;
+      }
+
+      const dist1 = wrongTypeInterval;
+      const dist2 = isLess
+        ? `${closed ? '(' : '['}${loStr}, ${hiStr}${closed ? ')' : ']'}`
+        : `(−∞, ${loStr}${closed ? ']' : ')'} ∪ ${closed ? '[' : '('}${hiStr}, ∞)`;
+      const dist3 = isLess
+        ? `${lBr}${hiStr}, ${loStr}${rBr}`
+        : `(−∞, ${hiStr}${rBr} ∪ ${lBr}${loStr}, ∞)`;
+
+      const options = buildFourOptions(correctInterval, [dist1, dist2, dist3]);
+
+      const steps = [
+        {
+          title: 'Aplicar la propiedad de desigualdad con valor absoluto',
+          desc: isLess
+            ? `|u| ${sym} k equivale a la desigualdad compuesta: −k ${sym} u ${sym} k.`
+            : `|u| ${sym} k equivale a separar en dos casos: u ${sym} −k  o  u ${flipSign(sym)} k.`,
+          code: isLess
+            ? `${fmtNum(-c)} ${sym} ${a === 1 ? '' : a}x ${fmtSignedConst(b)} ${sym} ${c}`
+            : `${a === 1 ? '' : a}x ${fmtSignedConst(b)} ${sym} ${fmtNum(-c)}   ∪   ${a === 1 ? '' : a}x ${fmtSignedConst(b)} ${flipSign(sym)} ${c}`
+        },
+        {
+          title: 'Despejar x en ambos extremos',
+          desc: `Restamos ${b === 0 ? '0' : b} y dividimos entre ${a} para obtener los puntos frontera.`,
+          code: `x₁ = ${loStr}   y   x₂ = ${hiStr}`
+        },
+        {
+          title: 'Expresar el conjunto solución en notación de intervalos',
+          desc: isLess
+            ? 'Al ser una intersección acotada, se escribe como un solo intervalo.'
+            : 'Al ser una unión de dos semirrectas disjuntas, se conecta con ∪.',
+          code: correctInterval
+        }
+      ];
+
+      return {
+        topicLabel: 'Valor Absoluto',
+        display,
+        correctAnswer: correctInterval,
+        acceptedAliases: [correctInterval],
+        options,
+        steps
+      };
+    }
+
+    // --- 3D. RACIONALES (ax + b)/(x - r) <= 0 con restricción de dominio x ≠ r ---
+    function genRationalProblem() {
+      // Numerador raíz numRoot, denominador raíz denRoot (siempre abierta por división entre cero)
+      let numRoot = randInt(-5, 4);
+      let denRoot = randInt(-4, 5);
+      if (denRoot === numRoot) denRoot += 2;
+
+      const isLeq = Math.random() < 0.6;
+      const sym = isLeq ? '≤' : '≥';
+      const closedNum = isLeq; // en <= 0 o >= 0, el numerador se incluye (x = numRoot), el denominador NUNCA (x ≠ denRoot)
+
+      const display = `(x ${fmtSignedConst(-numRoot)}) / (x ${fmtSignedConst(-denRoot)}) ${sym} 0`;
+
+      const r1 = Math.min(numRoot, denRoot);
+      const r2 = Math.max(numRoot, denRoot);
+
+      // Si numRoot < denRoot: r1 es numerador, r2 es denominador (abierto)
+      // Si denRoot < numRoot: r1 es denominador (abierto), r2 es numerador
+      const r1Closed = closedNum && (numRoot === r1);
+      const r2Closed = closedNum && (numRoot === r2);
+
+      const br1 = r1Closed ? ']' : ')';
+      const br2 = r2Closed ? '[' : '(';
+
+      // Para (x - numRoot)/(x - denRoot):
+      // Signo negativo/cero en (r1, r2) cuando sym es '≤'
+      // Signo positivo/cero en (-inf, r1) U (r2, inf) cuando sym es '≥'
+      const correctInterval = isLeq
+        ? `${r2Closed ? '[' : '('}${fmtNum(r1)}, ${fmtNum(r2)}${r1Closed ? ']' : ')'}`
+        : `(−∞, ${fmtNum(r1)}${br1} ∪ ${fmtNum(r2) ? `${br2}${fmtNum(r2)}, ∞)` : ''}`;
+
+      // Construcción precisa según quién es numerador y quién denominador
+      let exactAns;
+      if (isLeq) {
+        exactAns = `${numRoot < denRoot ? (r1Closed ? '[' : '(') : '('}${fmtNum(r1)}, ${fmtNum(r2)}${numRoot > denRoot ? (r2Closed ? ']' : ')') : ')'}`;
+      } else {
+        const leftEnd = numRoot === r1 && closedNum ? ']' : ')';
+        const rightStart = numRoot === r2 && closedNum ? '[' : '(';
+        exactAns = `(−∞, ${fmtNum(r1)}${leftEnd} ∪ ${rightStart}${fmtNum(r2)}, ∞)`;
+      }
+
+      // Distractor clásico universitario: incluir también la raíz del denominador (olvidar x ≠ denRoot)
+      const wrongClosedBoth = isLeq
+        ? `[${fmtNum(r1)}, ${fmtNum(r2)}]`
+        : `(−∞, ${fmtNum(r1)}] ∪ [${fmtNum(r2)}, ∞)`;
+
+      const wrongOppositeZone = !isLeq
+        ? `(${fmtNum(r1)}, ${fmtNum(r2)})`
+        : `(−∞, ${fmtNum(r1)}) ∪ (${fmtNum(r2)}, ∞)`;
+
+      const wrongSwapped = isLeq
+        ? `(${fmtNum(-r2)}, ${fmtNum(-r1)})`
+        : `(−∞, ${fmtNum(-r2)}) ∪ (${fmtNum(-r1)}, ∞)`;
+
+      const options = buildFourOptions(exactAns, [wrongClosedBoth, wrongOppositeZone, wrongSwapped]);
+
+      const steps = [
+        {
+          title: 'Identificar puntos críticos y restricción del dominio',
+          desc: `El numerador se anula en x = ${numRoot}. El denominador se anula en x = ${denRoot}, por lo que x ≠ ${denRoot} SIEMPRE será abierto.`,
+          code: `Raíz numerador: x = ${numRoot}   |   Restricción: x ≠ ${denRoot}`
+        },
+        {
+          title: 'Evaluar signos en los intervalos definidos por los puntos críticos',
+          desc: `Dividimos ℝ en (−∞, ${r1}), (${r1}, ${r2}) y (${r2}, ∞) y determinamos el signo del cociente.`,
+          code: isLeq ? `Seleccionamos donde el cociente es negativo o cero (${sym} 0)` : `Seleccionamos donde el cociente es positivo o cero (${sym} 0)`
+        },
+        {
+          title: 'Aplicar reglas de inclusión en los extremos',
+          desc: `x = ${denRoot} queda abierto por división entre cero; x = ${numRoot} queda ${closedNum ? 'cerrado' : 'abierto'}.`,
+          code: exactAns
+        }
+      ];
+
+      return {
+        topicLabel: 'Inecuación Racional',
+        display,
+        correctAnswer: exactAns,
+        acceptedAliases: [exactAns],
+        options,
+        steps
+      };
+    }
+
+    function buildFourOptions(correct, distractors) {
+      const unique = [];
+      const seen = new Set([correct]);
+      for (const d of distractors) {
+        if (d && !seen.has(d)) {
+          seen.add(d);
+          unique.push(d);
+        }
+      }
+      const fallbacks = ['(−∞, ∞)', 'Ø', '(−2, 6)', '[0, 5]'];
+      let i = 0;
+      while (unique.length < 3 && i < fallbacks.length) {
+        if (!seen.has(fallbacks[i])) {
+          seen.add(fallbacks[i]);
+          unique.push(fallbacks[i]);
+        }
+        i++;
+      }
+      return [
+        { label: correct, isCorrect: true },
+        ...unique.slice(0, 3).map(label => ({ label, isCorrect: false }))
+      ].sort(() => Math.random() - 0.5);
+    }
+
+    /**
+     * =========================================================================
+     * 4. RENDERIZADO DEL PROBLEMA, OPCIÓN MÚLTIPLE Y TECLADO TÁCTIL
+     * =========================================================================
+     */
+    const DIFF_LABELS = {
+      basic: 'Básico Univ.',
+      intermediate: 'Intermedio',
+      challenge: '🔥 Desafío'
+    };
+
+    const GAUSS_TIPS = {
+      idle: [
+        'Revisa si el coeficiente de x es negativo antes de despejar.',
+        'Recuerda: paréntesis ( ) indica extremo abierto; corchete [ ] indica cerrado.',
+        'En inecuaciones racionales, el valor que anula el denominador nunca se incluye.',
+        '¡Compite limpio! Cada racha suma puntos extra en la tabla.'
+      ],
+      happy: [
+        '¡Excelente rigor algebraico! Puntaje sumado a la tabla.',
+        '¡Muy bien! Intervalo y fronteras correctamente determinados.',
+        '¡Gran jugada! Así se resuelven inecuaciones en cálculo.'
+      ],
+      sad: [
+        '¡No pasa nada! Revisa el desglose paso a paso para afianzar el método.',
+        'Observa bien si hubo cambio de signo o inclusión/exclusión de extremos.'
+      ]
+    };
+
+    function setGaussMood(mood, customMsg = null) {
+      const svg = document.getElementById('gauss-svg');
+      const eyesNorm = document.getElementById('gauss-eyes-normal');
+      const eyesHappy = document.getElementById('gauss-eyes-happy');
+      const eyesSad = document.getElementById('gauss-eyes-sad');
+      const badge = document.getElementById('mascot-status-badge');
+      const msg = document.getElementById('gauss-message');
+
+      svg.classList.remove('gauss-idle', 'gauss-celebrate', 'gauss-sad');
+      eyesNorm.classList.add('hidden');
+      eyesHappy.classList.add('hidden');
+      eyesSad.classList.add('hidden');
+
+      if (mood === 'happy') {
+        svg.classList.add('gauss-celebrate');
+        eyesHappy.classList.remove('hidden');
+        badge.textContent = '¡Aprobado!';
+        badge.className = 'text-xs font-extrabold text-lab-teal';
+        msg.textContent = customMsg || pick(GAUSS_TIPS.happy);
+      } else if (mood === 'sad') {
+        svg.classList.add('gauss-sad');
+        eyesSad.classList.remove('hidden');
+        badge.textContent = 'Revisando';
+        badge.className = 'text-xs font-extrabold text-lab-rose';
+        msg.textContent = customMsg || pick(GAUSS_TIPS.sad);
+      } else {
+        svg.classList.add('gauss-idle');
+        eyesNorm.classList.remove('hidden');
+        badge.textContent = 'En guardia';
+        badge.className = 'text-xs font-extrabold text-lab-indigo';
+        msg.textContent = customMsg || pick(GAUSS_TIPS.idle);
+      }
+    }
+
+    function interactWithMascot() {
+      AudioFX.hoot();
+      setGaussMood('happy', '¡Hola! Haz clic en "Ver Pasos" cuando quieras analizar el procedimiento completo.');
+      setTimeout(() => {
+        if (!appState.answered) setGaussMood('idle');
+      }, 2200);
+    }
+
+    function renderProblemUI() {
+      const p = appState.currentProblem;
+      if (!p) return;
+
+      appState.answered = false;
+      appState.keypadBuffer = '';
+
+      document.getElementById('problem-topic-badge').textContent = p.topicLabel;
+      document.getElementById('problem-diff-badge').textContent = DIFF_LABELS[appState.difficulty];
+      document.getElementById('problem-num').textContent = appState.questionCount;
+      document.getElementById('inequality-display').textContent = p.display;
+
+      document.getElementById('feedback-box').classList.add('hidden');
+      document.getElementById('steps-card').classList.add('hidden');
+      document.getElementById('btn-submit-keypad').disabled = false;
+
+      updateActivePlayerHeader();
+      renderChoiceCards();
+      updateKeypadBufferUI();
+      toggleAnswerModeView();
+    }
+
+    function renderChoiceCards() {
+      const panel = document.getElementById('choice-mode-panel');
+      const p = appState.currentProblem;
+      const letters = ['A', 'B', 'C', 'D'];
+
+      panel.innerHTML = p.options.map((opt, idx) => `
+        <button type="button" data-idx="${idx}" onclick="selectChoiceOption(${idx})" class="choice-btn tactile-btn bg-white hover:bg-indigo-50/60 p-4 rounded-2xl flex items-center gap-3 text-left">
+          <span class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-300 font-mono font-bold text-xs flex items-center justify-center shrink-0 text-slate-700">
+            ${letters[idx]}
+          </span>
+          <span class="math-expr font-bold text-base sm:text-lg text-slate-900 break-words">
+            ${escapeHTML(opt.label)}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function toggleAnswerModeView() {
+      const choicePanel = document.getElementById('choice-mode-panel');
+      const keypadPanel = document.getElementById('keypad-mode-panel');
+      if (appState.answerMode === 'choice') {
+        choicePanel.classList.remove('hidden');
+        keypadPanel.classList.add('hidden');
+      } else {
+        choicePanel.classList.add('hidden');
+        keypadPanel.classList.remove('hidden');
+      }
+    }
+
+    // --- Teclado Táctil ---
+    function insertToken(tok) {
+      if (appState.answered) return;
+      AudioFX.key();
+      appState.keypadBuffer += tok;
+      updateKeypadBufferUI();
+    }
+
+    function backspaceKeypad() {
+      if (appState.answered) return;
+      AudioFX.click();
+      appState.keypadBuffer = appState.keypadBuffer.slice(0, -1);
+      updateKeypadBufferUI();
+    }
+
+    function clearKeypadBuffer() {
+      if (appState.answered) return;
+      AudioFX.click();
+      appState.keypadBuffer = '';
+      updateKeypadBufferUI();
+    }
+
+    function updateKeypadBufferUI() {
+      const textEl = document.getElementById('keypad-buffer-text');
+      const phEl = document.getElementById('keypad-placeholder');
+      textEl.textContent = appState.keypadBuffer;
+      phEl.classList.toggle('hidden', appState.keypadBuffer.length > 0);
+    }
+
+    function submitKeypadSolution() {
+      if (appState.answered) return;
+      const rawInput = appState.keypadBuffer.trim();
+      if (!rawInput) {
+        AudioFX.wrong();
+        setGaussMood('sad', 'Escribe o construye tu intervalo con el teclado táctil antes de validar.');
+        return;
+      }
+
+      const p = appState.currentProblem;
+      const normUser = normalizeMathString(rawInput);
+      const validNorms = [p.correctAnswer, ...(p.acceptedAliases || [])].map(normalizeMathString);
+
+      const isCorrect = validNorms.includes(normUser);
+      appState.answered = true;
+      document.getElementById('btn-submit-keypad').disabled = true;
+      processOutcome(isCorrect, rawInput);
+    }
+
+    function selectChoiceOption(idx) {
+      if (appState.answered) return;
+      appState.answered = true;
+
+      const p = appState.currentProblem;
+      const chosen = p.options[idx];
+      const btns = document.querySelectorAll('.choice-btn');
+
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        const opt = p.options[i];
+        btn.classList.remove('bg-white', 'hover:bg-indigo-50/60');
+        if (opt.isCorrect) {
+          btn.classList.add('bg-teal-100', 'border-lab-teal', 'text-slate-900');
+        } else if (i === idx && !opt.isCorrect) {
+          btn.classList.add('bg-rose-100', 'border-lab-rose', 'text-slate-900');
+        } else {
+          btn.classList.add('bg-slate-50', 'opacity-70');
+        }
+      });
+
+      processOutcome(chosen.isCorrect, chosen.label);
+    }
+
+    /**
+     * =========================================================================
+     * 5. PROCESAMIENTO DE PUNTAJE, TURNOS Y RETROALIMENTACIÓN PASO A PASO
+     * =========================================================================
+     */
+    function processOutcome(isCorrect, userAnswerText) {
+      const player = getActivePlayer();
+      const p = appState.currentProblem;
+
+      player.attempts++;
+      const box = document.getElementById('feedback-box');
+      const emoji = document.getElementById('feedback-emoji');
+      const heading = document.getElementById('feedback-heading');
+      const detail = document.getElementById('feedback-detail');
+
+      box.classList.remove('hidden', 'bg-teal-50', 'border-lab-teal', 'bg-rose-50', 'border-lab-rose');
+
+      if (isCorrect) {
+        player.correct++;
+        player.streak++;
+        if (player.streak > player.bestStreak) player.bestStreak = player.streak;
+
+        const diffMult = appState.difficulty === 'challenge' ? 150 : (appState.difficulty === 'intermediate' ? 100 : 75);
+        const streakBonus = Math.min(player.streak - 1, 5) * 20;
+        const gained = diffMult + streakBonus;
+        player.score += gained;
+
+        AudioFX.correct();
+        launchConfetti();
+        setGaussMood('happy', `¡Bravo, ${player.name}! +${gained} pts para tu marcador.`);
+
+        box.classList.add('bg-teal-50', 'border-lab-teal');
+        emoji.textContent = '🎉';
+        heading.textContent = `¡Correcto, ${player.name}! (+${gained} pts)`;
+        detail.innerHTML = `Solución: <span class="math-expr font-bold text-slate-900">${escapeHTML(p.correctAnswer)}</span> · Racha actual: <span class="font-bold">${player.streak}</span>`;
+      } else {
+        player.streak = 0;
+        AudioFX.wrong();
+        setGaussMood('sad', `¡Ánimo, ${player.name}! Mira cómo se resuelve paso a paso.`);
+
+        box.classList.add('bg-rose-50', 'border-lab-rose');
+        emoji.textContent = '📘';
+        heading.textContent = `Revisión necesaria para ${player.name}`;
+        detail.innerHTML = `Tu respuesta: <span class="math-expr font-bold">${escapeHTML(userAnswerText)}</span> · Correcta: <span class="math-expr font-bold text-slate-900">${escapeHTML(p.correctAnswer)}</span>`;
+
+        openStepsExplanation();
+      }
+
+      updateActivePlayerHeader();
+      renderLeaderboard();
+    }
+
+    function advanceTurnAndQuestion() {
+      AudioFX.turn();
+      appState.questionCount++;
+
+      // En modo competencia con 2 o más jugadores, rotamos automáticamente el turno
+      if (appState.sessionMode === 'competition' && appState.players.length > 1) {
+        appState.activePlayerIndex = (appState.activePlayerIndex + 1) % appState.players.length;
+      }
+
+      setGaussMood('idle');
+      appState.currentProblem = generateInequalityProblem();
+      renderProblemUI();
+    }
+
+    function requestStepHint() {
+      AudioFX.click();
+      openStepsExplanation();
+    }
+
+    function openStepsExplanation() {
+      const p = appState.currentProblem;
+      if (!p) return;
+      const card = document.getElementById('steps-card');
+      const list = document.getElementById('steps-list');
+
+      list.innerHTML = p.steps.map((st, idx) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3 step-anim" style="animation-delay: ${idx * 0.07}s">
+          <span class="w-6 h-6 rounded-full bg-lab-indigo text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+            ${idx + 1}
+          </span>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-display font-bold text-sm text-slate-900">${escapeHTML(st.title)}</h4>
+            <p class="text-xs text-slate-600 font-medium mt-0.5 mb-2">${escapeHTML(st.desc)}</p>
+            <div class="math-expr text-xs sm:text-sm font-bold bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-900 inline-block break-all">
+              ${escapeHTML(st.code)}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      card.classList.remove('hidden');
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    /**
+     * =========================================================================
+     * 6. SELECTORES DE TEMA, DIFICULTAD, MODO Y CONFETI
+     * =========================================================================
+     */
+    function bindToolbarEvents() {
+      document.querySelectorAll('.topic-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioFX.click();
+          appState.topic = btn.dataset.topic;
+          document.querySelectorAll('.topic-btn').forEach(b => {
+            b.className = 'topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm';
+          });
+          btn.className = 'topic-btn tactile-btn bg-lab-indigo text-white px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm';
+          appState.currentProblem = generateInequalityProblem();
+          setGaussMood('idle');
+          renderProblemUI();
+        });
+      });
+
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioFX.click();
+          appState.difficulty = btn.dataset.diff;
+          document.querySelectorAll('.diff-btn').forEach(b => {
+            b.className = 'diff-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs';
+          });
+          btn.className = 'diff-btn tactile-btn bg-amber-100 text-slate-900 px-3 py-1.5 rounded-xl font-bold text-xs';
+          appState.currentProblem = generateInequalityProblem();
+          setGaussMood('idle');
+          renderProblemUI();
+        });
+      });
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          AudioFX.click();
+          appState.answerMode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach(b => {
+            b.className = 'mode-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs';
+          });
+          btn.className = 'mode-btn tactile-btn bg-lab-teal text-white px-3 py-1.5 rounded-xl font-bold text-xs';
+          toggleAnswerModeView();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const modalOpen = !document.getElementById('players-modal').classList.contains('hidden');
+        if (modalOpen) {
+          if (e.key === 'Escape') closePlayersModalIfReady();
+          return;
+        }
+        if (appState.answered && e.key === 'Enter') {
+          e.preventDefault();
+          advanceTurnAndQuestion();
+        }
+      });
+    }
+
+    // Confeti sutil en Canvas
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let confettiParticles = [];
+
+    function resizeConfettiCanvas() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    function launchConfetti() {
+      const palette = ['#4F46E5', '#0D9488', '#F59E0B', '#E11D48', '#7C3AED'];
+      for (let i = 0; i < 38; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * 0.55 + (Math.random() - 0.5) * 220,
+          y: window.innerHeight * 0.4,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 9 - 3,
+          w: Math.random() * 7 + 4,
+          h: Math.random() * 5 + 3,
+          color: pick(palette),
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.2,
+          life: 65
+        });
+      }
+      if (confettiParticles.length <= 38) requestAnimationFrame(stepConfetti);
+    }
+
+    function stepConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confettiParticles.forEach(pt => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.32;
+        pt.rot += pt.vRot;
+        pt.life--;
+
+        cCtx.save();
+        cCtx.translate(pt.x, pt.y);
+        cCtx.rotate(pt.rot);
+        cCtx.fillStyle = pt.color;
+        cCtx.fillRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h);
+        cCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter(pt => pt.life > 0);
+      if (confettiParticles.length > 0) requestAnimationFrame(stepConfetti);
+    }
+
+    // Arranque
+    window.onload = function () {
+      renderAvatarPicker();
+      bindToolbarEvents();
+      updateSessionModeBadge();
+      appState.currentProblem = generateInequalityProblem();
+      renderProblemUI();
+      renderLeaderboard();
+      // Abrir modal de registro al inicio para que cada estudiante ingrese su nombre
+      document.getElementById('players-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('player-name-input').focus(), 100);
+    };
+  </script>
+<script>/* RetroGame: botón para volver al portal */(function(){if(new URLSearchParams(location.search).get("from")!=="portal")return;var a=document.createElement("a");a.href="../";a.textContent="← Portal";a.style.cssText="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.9";document.body.appendChild(a);})();</script>
+</body>
+</html>
