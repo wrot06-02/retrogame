@@ -1,1835 +1,1360 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>InecuaciónLab U — Laboratorio Universitario de Inecuaciones</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tipografías académicas y modernas: Space Grotesk, Plus Jakarta Sans y JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>InecuaciónLab U · OVA de inecuaciones con Math</title>
+<meta name="description" content="Objeto virtual de aprendizaje: de la ecuación a la inecuación cuadrática y racional, paso a paso, con juegos multijugador y nota de 0 a 5.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%234F46E5'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>≤</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F8FC;--card:#fff;--ink:#0F172A;--muted:#475569;--line:#E2E8F0;
+  --indigo:#4F46E5;--indigo-d:#3730A3;--indigo-s:#EEF2FF;--teal:#0D9488;--teal-s:#CCFBF1;
+  --amber:#D97706;--amber-s:#FEF3C7;--rose:#E11D48;--rose-s:#FFE4E6;--violet:#7C3AED;
+  --ok:#059669;--ok-s:#D1FAE5;--radius:16px;
+  --display:'Space Grotesk',system-ui,sans-serif;--sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.55 var(--sans);color:var(--ink);background:var(--bg);
+  background-image:radial-gradient(circle at 12% 8%,rgba(79,70,229,.07),transparent 45%),radial-gradient(circle at 88% 90%,rgba(13,148,136,.07),transparent 45%);
+  min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0 0 .5em}
+h2{font-size:clamp(22px,4vw,30px)}h3{font-size:19px}
+p{margin:0 0 .8em}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Space Grotesk', 'sans-serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            lab: {
-              canvas: '#F6F8FC',
-              surface: '#FFFFFF',
-              ink: '#0F172A',
-              muted: '#475569',
-              indigo: '#4F46E5',
-              indigoDark: '#3730A3',
-              teal: '#0D9488',
-              amber: '#D97706',
-              rose: '#E11D48',
-              violet: '#7C3AED',
-              slateSoft: '#EEF2FF'
-            }
-          },
-          boxShadow: {
-            'card': '0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.04)',
-            'btn': '0 3px 0 0 #0F172A',
-            'btn-sm': '0 2px 0 0 #0F172A',
-          }
-        }
-      }
-    };
-  </script>
+/* ---------- barra superior ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand b{font-family:var(--display);font-size:20px}
+.brand small{display:block;color:var(--muted);font-size:12px;margin-top:-2px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--indigo);color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}
+nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.tabs button{border:0;background:transparent;padding:8px 12px;border-radius:10px;font-weight:700;color:var(--muted)}
+nav.tabs button[aria-current="page"]{background:var(--indigo-s);color:var(--indigo-d)}
+.player-chip{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;background:var(--teal-s);color:#115E59;padding:6px 10px;border-radius:999px;border:0}
+.icon-btn{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:38px;display:grid;place-items:center;font-size:18px}
+@media (max-width:760px){.brand small{display:none}.player-chip{margin-left:auto}nav.tabs{order:3;width:100%;justify-content:space-between;margin-left:0}nav.tabs button{flex:1;padding:8px 4px;font-size:13px}}
 
-  <style>
-    body {
-      background-color: #F6F8FC;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(79, 70, 229, 0.06) 0%, transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(13, 148, 136, 0.06) 0%, transparent 45%);
-      color: #0F172A;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-    }
+main{max-width:1120px;margin:0 auto;padding:22px 16px 90px}
+section.view{display:none;animation:fade .25s ease}
+section.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-    .math-expr {
-      font-family: 'JetBrains Mono', monospace;
-      letter-spacing: -0.02em;
-    }
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 10px 25px -8px rgba(15,23,42,.08)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.muted{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--indigo)}
+.math{font-family:var(--mono);font-weight:700;letter-spacing:.01em}
+.big-math{font-family:var(--mono);font-weight:700;font-size:clamp(22px,5vw,34px);text-align:center;padding:14px;background:var(--indigo-s);border-radius:12px;color:var(--indigo-d);word-break:break-word}
 
-    .acad-card {
-      background: #FFFFFF;
-      border: 1.5px solid #CBD5E1;
-      border-radius: 1.15rem;
-      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
-    }
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);padding:10px 16px;border-radius:12px;font-weight:800;box-shadow:0 3px 0 0 var(--ink);transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.pri{background:var(--indigo);color:#fff}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.amber{background:var(--amber);color:#fff}
+.btn.ghost{border-color:var(--line);box-shadow:none;color:var(--muted)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
 
-    .tactile-btn {
-      border: 1.5px solid #0F172A;
-      box-shadow: 0 3px 0 0 #0F172A;
-      transition: transform 0.09s ease, box-shadow 0.09s ease, background-color 0.15s ease, border-color 0.15s ease;
-      cursor: pointer;
-    }
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-weight:700;font-size:14px}
+.inp{border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-height:44px;width:100%}
+.inp:focus{border-color:var(--indigo);outline:none}
+textarea.inp{min-height:150px;resize:vertical;line-height:1.5}
 
-    .tactile-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 0 0 #0F172A;
-    }
+/* ---------- mascota ---------- */
+.math-wrap{display:flex;align-items:flex-end;gap:12px}
+.mascot{width:110px;height:120px;flex:none}
+.mascot.sm{width:76px;height:84px}
+.mascot .body{transform-origin:60px 110px;animation:bob 2.6s ease-in-out infinite}
+.mascot .eye{transform-origin:center;transform-box:fill-box;animation:blink 4.5s infinite}
+.mascot .arm-r{transform-origin:92px 72px;transform-box:view-box}
+.mascot.happy .body{animation:jump .6s ease 2}
+.mascot.happy .arm-r{animation:wave .3s ease-in-out 4 alternate}
+.mascot.sad .body{animation:droop 1.2s ease forwards}
+.mascot.think .body{animation:tilt 1.4s ease-in-out infinite alternate}
+.mascot .mouth-happy,.mascot .mouth-sad,.mascot .mouth-o{display:none}
+.mascot .mouth-n{display:inline}
+.mascot.happy .mouth-happy{display:inline}.mascot.happy .mouth-n{display:none}
+.mascot.sad .mouth-sad{display:inline}.mascot.sad .mouth-n{display:none}
+.mascot.think .mouth-o{display:inline}.mascot.think .mouth-n{display:none}
+.mascot .tear{display:none}.mascot.sad .tear{display:inline;animation:tear 1.2s ease-in infinite}
+.mascot .stars{display:none}.mascot.happy .stars{display:inline;animation:spin 1.2s linear}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(1.04,.97)}60%{transform:translateY(0) scale(1.05,.94)}}
+@keyframes wave{from{transform:rotate(-10deg)}to{transform:rotate(-40deg)}}
+@keyframes droop{to{transform:translateY(4px) scale(1.03,.95)}}
+@keyframes tilt{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes tear{0%{transform:translateY(0);opacity:1}100%{transform:translateY(12px);opacity:0}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.bubble{position:relative;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:600;max-width:520px;box-shadow:0 3px 0 0 var(--ink)}
+.bubble:after{content:"";position:absolute;left:-10px;bottom:16px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.math-float{position:fixed;right:12px;bottom:12px;z-index:40;display:flex;align-items:flex-end;gap:8px;pointer-events:none;flex-direction:row-reverse}
+.math-float .bubble{pointer-events:auto;max-width:min(320px,70vw);font-size:14px;opacity:0;transform:translateY(8px);transition:.25s}
+.math-float .bubble.show{opacity:1;transform:none}
+.math-float .bubble:after{left:auto;right:-10px;border-right:0;border-left:8px solid var(--ink)}
 
-    .tactile-btn:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 0 #0F172A;
-    }
+/* ---------- pasos ---------- */
+.steps{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.step{border:2px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.step.cur{border-color:var(--indigo);box-shadow:0 0 0 4px var(--indigo-s)}
+.step.done{border-color:#A7F3D0;background:#F0FDF4}
+.step.fail{animation:shake .35s}
+.step-h{display:flex;gap:10px;align-items:center;font-weight:800;margin-bottom:8px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.step.done .num{background:var(--ok)}
+.res{font-family:var(--mono);font-weight:700;color:#065F46;margin-top:6px}
+.why{font-size:14px;color:var(--muted);margin-top:4px}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.opt{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:left;font-family:var(--mono);font-weight:700;min-height:48px;transition:.12s}
+.opt:hover{border-color:var(--indigo)}
+.opt.good{border-color:var(--ok);background:var(--ok-s)}
+.opt.bad{border-color:var(--rose);background:var(--rose-s);text-decoration:line-through}
+.hint{background:var(--amber-s);border-left:4px solid var(--amber);padding:8px 12px;border-radius:8px;font-size:14px;margin-top:8px}
+.fb{padding:10px 12px;border-radius:10px;margin-top:8px;font-weight:600;font-size:14px}
+.fb.ok{background:var(--ok-s);color:#065F46}.fb.no{background:var(--rose-s);color:#9F1239}
 
-    .tactile-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+/* tabla de signos */
+.signs{overflow-x:auto}
+.signs table{border-collapse:collapse;min-width:100%;font-family:var(--mono);font-size:14px}
+.signs th,.signs td{border:1px solid var(--line);padding:8px;text-align:center;white-space:nowrap}
+.signs th{background:#F8FAFC}
+.sg{width:44px;height:38px;border-radius:10px;border:2px dashed #94A3B8;background:#fff;font-weight:800;font-size:20px}
+.sg.p{border-style:solid;border-color:var(--teal);color:var(--teal);background:var(--teal-s)}
+.sg.m{border-style:solid;border-color:var(--rose);color:var(--rose);background:var(--rose-s)}
+.sg.wrong{animation:shake .35s;outline:3px solid var(--rose)}
+.pick{padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;font-family:var(--mono);font-weight:700}
+.pick.on{border-color:var(--indigo);background:var(--indigo-s)}
 
-    /* Animaciones de la Mascota SVG Académica ("Prof. Gauss") */
-    @keyframes gaussFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-5px); }
-    }
+/* teclado */
+.answer-box{display:flex;gap:8px;align-items:stretch}
+.answer-box .inp{font-family:var(--mono);font-weight:700;font-size:20px;letter-spacing:.02em}
+.kbd{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px;user-select:none}
+.kbd button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-family:var(--mono);font-weight:700;font-size:18px;box-shadow:0 2px 0 0 #CBD5E1}
+.kbd button:active{transform:translateY(2px);box-shadow:none}
+.kbd .k-op{background:var(--indigo-s);color:var(--indigo-d)}
+.kbd .k-del{background:var(--rose-s);color:var(--rose)}
+.kbd .k-ok{background:var(--ok);color:#fff;grid-column:span 2}
+@media (max-width:420px){.kbd{grid-template-columns:repeat(5,1fr)}.kbd .k-ok{grid-column:span 2}}
 
-    @keyframes gaussBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.08); }
-    }
+/* recta */
+.nl{width:100%;height:auto;display:block}
+.nl text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
 
-    @keyframes gaussCelebrate {
-      0%, 100% { transform: translateY(0) scale(1); }
-      25% { transform: translateY(-12px) scale(1.05) rotate(-3deg); }
-      50% { transform: translateY(-3px) scale(0.99) rotate(3deg); }
-      75% { transform: translateY(-9px) scale(1.03) rotate(-2deg); }
-    }
+/* niveles */
+.lvl{display:flex;flex-direction:column;gap:6px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;min-height:130px;position:relative}
+.lvl:hover:not([disabled]){border-color:var(--indigo)}
+.lvl b{font-family:var(--display);font-size:17px}
+.lvl small{color:var(--muted)}
+.lvl .st{margin-top:auto;font-weight:800;font-size:13px}
+.lvl[disabled]{opacity:.55;cursor:not-allowed}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--indigo),var(--teal));transition:width .4s}
 
-    @keyframes gaussShake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-5px) rotate(-2deg); }
-      40% { transform: translateX(5px) rotate(2deg); }
-      60% { transform: translateX(-3px); }
-      80% { transform: translateX(3px); }
-    }
-
-    @keyframes wingWaveLeft {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(22deg) translateY(-4px); }
-    }
-
-    @keyframes wingWaveRight {
-      0%, 100% { transform: rotate(0deg); }
-      50% { transform: rotate(-22deg) translateY(-4px); }
-    }
-
-    .gauss-idle {
-      animation: gaussFloat 3.4s ease-in-out infinite;
-    }
-
-    .gauss-celebrate {
-      animation: gaussCelebrate 0.8s ease-in-out infinite;
-    }
-
-    .gauss-celebrate .gauss-wing-l {
-      transform-origin: 46px 96px;
-      animation: wingWaveLeft 0.38s ease-in-out infinite;
-    }
-
-    .gauss-celebrate .gauss-wing-r {
-      transform-origin: 134px 96px;
-      animation: wingWaveRight 0.38s ease-in-out infinite;
-    }
-
-    .gauss-sad {
-      animation: gaussShake 0.55s ease-in-out;
-    }
-
-    .gauss-eyelid {
-      transform-origin: center 65px;
-      animation: gaussBlink 4.6s infinite;
-    }
-
-    @keyframes stepSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .step-anim {
-      animation: stepSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Scrollbar limpio */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F1F5F9;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #94A3B8;
-      border-radius: 9999px;
-    }
-  </style>
+/* juego */
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}
+.timer{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.timer i{display:block;height:100%;background:var(--amber);transition:width .2s linear}
+.board{width:100%;border-collapse:collapse}
+.board th,.board td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.board td.n,.board th.n{text-align:right;font-family:var(--mono)}
+.board tr.me{background:var(--indigo-s)}
+.medal{font-size:18px}
+.grade{font-family:var(--display);font-size:56px;font-weight:700;line-height:1}
+.grade.hi{color:var(--ok)}.grade.mid{color:var(--amber)}.grade.lo{color:var(--rose)}
+.crit{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.room-code{font-family:var(--mono);font-size:34px;font-weight:800;letter-spacing:.2em;color:var(--indigo-d)}
+.players{display:flex;flex-wrap:wrap;gap:8px}
+.players span{background:var(--teal-s);color:#115E59;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.notice{background:var(--amber-s);border:1px solid #FCD34D;border-radius:12px;padding:10px 14px;font-size:14px}
+.compare td,.compare th{padding:10px;border:1px solid var(--line);vertical-align:top}
+.compare{border-collapse:collapse;width:100%;font-size:15px}
+.compare th{background:var(--indigo-s)}
+input[type=range]{width:100%;accent-color:var(--indigo)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+footer{max-width:1120px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.modal .card{max-width:460px;width:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
+<a class="sr" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="../" title="Volver al portal de OVAs">
+      <span class="logo" aria-hidden="true">≤</span>
+      <span><b>InecuaciónLab U</b><small>OVA · Matemáticas universitarias</small></span>
+    </a>
+    <nav class="tabs" aria-label="Secciones de la OVA">
+      <button data-go="inicio" aria-current="page">Inicio</button>
+      <button data-go="aprende">Aprende</button>
+      <button data-go="practica">Practica</button>
+      <button data-go="juegos">Juegos</button>
+      <button data-go="ranking">Ranking</button>
+    </nav>
+    <button class="player-chip" id="chip" title="Cambiar de jugador">👤 <span id="chipName">Sin nombre</span></button>
+    <button class="icon-btn" id="mute" aria-label="Silenciar sonidos" title="Sonido">🔊</button>
+  </div>
+</header>
 
-  <!-- Canvas de Confeti -->
-  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+<main id="main">
 
-  <!-- MODAL INICIAL / GESTOR DE JUGADORES Y COMPETENCIA -->
-  <div id="players-modal" class="fixed inset-0 z-40 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-    <div class="acad-card bg-white max-w-2xl w-full p-5 sm:p-7 my-auto step-anim">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4 mb-5">
-        <div>
-          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider bg-indigo-50 text-lab-indigo border border-indigo-200 px-2.5 py-1 rounded-full mb-1.5">
-            🎓 Álgebra &amp; Cálculo Universitario
-          </span>
-          <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900">
-            Registro de Estudiantes y Competencia
-          </h2>
-          <p class="text-sm text-slate-600 font-medium mt-0.5">
-            Ingresa tu nombre o agrega compañeros para competir por turnos en la sesión.
-          </p>
-        </div>
-        <button id="btn-close-players-modal" type="button" onclick="closePlayersModalIfReady()" class="hidden tactile-btn bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl font-bold text-sm">
-          ✕ Cerrar
-        </button>
+<!-- ================= INICIO ================= -->
+<section class="view on" id="v-inicio">
+  <div class="grid g2" style="align-items:center">
+    <div>
+      <span class="tag">Objeto virtual de aprendizaje</span>
+      <h2>De la ecuación a la inecuación cuadrática, paso a paso</h2>
+      <p class="muted">Aprenderás a distinguir una ecuación de una inecuación, a resolver inecuaciones lineales, dobles, cuadráticas y racionales, a identificar restricciones de dominio, a analizar el signo en cada intervalo y a escribir el conjunto solución en notación de intervalos. Al final justificarás tu procedimiento por escrito y competirás con tus compañeros.</p>
+      <div class="math-wrap" style="margin:18px 0">
+        <div id="heroMath"></div>
+        <div class="bubble" id="heroBubble">¡Hola! Soy <b>Math</b>. Escribe tu nombre para empezar; lo usaré en el ranking y en las salas de juego.</div>
       </div>
-
-      <!-- Selector de Modalidad de Sesión -->
-      <div class="mb-5">
-        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
-          Modalidad de Sesión
-        </label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" id="session-mode-competition" onclick="setSessionMode('competition')" class="tactile-btn bg-lab-indigo text-white p-3 rounded-xl text-left flex items-center gap-3">
-            <span class="text-2xl">⚔️</span>
-            <div>
-              <div class="font-display font-bold text-sm sm:text-base">Competencia por Turnos</div>
-              <div class="text-xs text-indigo-100">Cada jugador resuelve y rota el turno en la tabla</div>
-            </div>
-          </button>
-          <button type="button" id="session-mode-solo" onclick="setSessionMode('solo')" class="tactile-btn bg-white text-slate-800 p-3 rounded-xl text-left flex items-center gap-3">
-            <span class="text-2xl">🧘</span>
-            <div>
-              <div class="font-display font-bold text-sm sm:text-base">Práctica Individual</div>
-              <div class="text-xs text-slate-500">Enfócate en tu propio puntaje y racha</div>
-            </div>
-          </button>
+      <form id="nameForm" class="card" autocomplete="off">
+        <div class="field">
+          <label for="nameInp">Tu nombre</label>
+          <input class="inp" id="nameInp" maxlength="24" required placeholder="Ej.: Laura Gómez">
         </div>
-      </div>
-
-      <!-- Formulario Agregar Jugador -->
-      <form onsubmit="handleAddPlayerForm(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 mb-5">
-        <label for="player-name-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">
-          Nombre del Estudiante / Competidor
-        </label>
-        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-          <input
-            id="player-name-input"
-            type="text"
-            maxlength="24"
-            placeholder="Ej. Valentina Gómez, Mateo..."
-            class="flex-1 bg-white border-2 border-slate-300 focus:border-lab-indigo focus:outline-none rounded-xl px-3.5 py-2.5 font-bold text-slate-900 text-sm sm:text-base"
-          />
-          <div id="avatar-picker" class="flex items-center justify-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2 py-1.5">
-            <!-- Avatares generados por JS -->
-          </div>
-          <button type="submit" class="tactile-btn bg-lab-teal text-white px-4 py-2.5 rounded-xl font-display font-bold text-sm sm:text-base shrink-0">
-            + Agregar
-          </button>
-        </div>
-        <p id="player-form-error" class="hidden text-xs font-bold text-lab-rose mt-2">
-          Por favor escribe un nombre válido (al menos 2 caracteres).
-        </p>
+        <button class="btn pri" type="submit">Comenzar ▸</button>
       </form>
+    </div>
+    <div class="card">
+      <h3>Ruta de aprendizaje</h3>
+      <ol style="padding-left:20px;margin:0">
+        <li><b>Aprende:</b> ecuación vs. inecuación, propiedades y notación de intervalos.</li>
+        <li><b>Practica:</b> 5 niveles guiados con retroalimentación en cada paso.</li>
+        <li><b>Justifica:</b> explica por escrito tu procedimiento; Math lo evalúa.</li>
+        <li><b>Juega:</b> dos juegos evaluativos, individuales o en salas de hasta 8 jugadores, con nota de 0 a 5.</li>
+      </ol>
+      <h3 style="margin-top:18px">Resultados de aprendizaje</h3>
+      <ul style="padding-left:20px;margin:0" class="muted">
+        <li>Diferencia una ecuación de una inecuación y el tipo de solución de cada una.</li>
+        <li>Resuelve inecuaciones lineales, dobles, cuadráticas y racionales de una variable.</li>
+        <li>Identifica restricciones de dominio y analiza cambios de signo por intervalos.</li>
+        <li>Representa el conjunto solución en notación de intervalos y en la recta real.</li>
+        <li>Justifica cada paso con argumentos matemáticos.</li>
+      </ul>
+      <div style="margin-top:14px"><div class="row"><b>Tu progreso</b><span class="spacer"></span><span id="progTxt" class="muted">0 %</span></div><div class="bar" style="margin-top:6px"><i id="progBar" style="width:0"></i></div></div>
+    </div>
+  </div>
+</section>
 
-      <!-- Lista de Jugadores Registrados -->
-      <div class="mb-6">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-            Jugadores en la Sala (<span id="modal-player-count">0</span>)
-          </span>
-          <button type="button" onclick="addDemoRival()" class="text-xs font-extrabold text-lab-indigo hover:underline">
-            + Añadir rival rápido ("Prof. Invitado")
-          </button>
-        </div>
-        <div id="modal-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pr-1">
-          <!-- Renderizado por JS -->
-        </div>
-      </div>
-
-      <!-- Botón Iniciar / Continuar -->
-      <button type="button" id="btn-start-session" onclick="startOrResumeSession()" class="tactile-btn w-full bg-lab-indigo text-white py-3.5 rounded-xl font-display font-bold text-base sm:text-lg flex items-center justify-center gap-2">
-        <span>🚀 Comenzar Práctica / Arena</span>
-      </button>
+<!-- ================= APRENDE ================= -->
+<section class="view" id="v-aprende">
+  <span class="tag">Aprende</span>
+  <h2>Ecuación o inecuación: ¿cuál es la diferencia?</h2>
+  <div class="grid g2">
+    <div class="card">
+      <table class="compare">
+        <tr><th></th><th>Ecuación</th><th>Inecuación</th></tr>
+        <tr><th>Símbolo</th><td class="math">=</td><td class="math">&lt;  &gt;  ≤  ≥</td></tr>
+        <tr><th>Pregunta</th><td>¿Qué valor hace verdadera la <b>igualdad</b>?</td><td>¿Qué valores hacen verdadera la <b>desigualdad</b>?</td></tr>
+        <tr><th>Solución</th><td>Uno o pocos valores puntuales.<br><span class="math">2x+1=7 ⇒ x=3</span></td><td>Un conjunto (intervalo o unión de intervalos).<br><span class="math">2x+1&lt;7 ⇒ x∈(−∞,3)</span></td></tr>
+        <tr><th>En la recta</th><td>Un punto.</td><td>Un tramo de la recta.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Explóralo tú</h3>
+      <p class="muted">Mueve <span class="math">x</span> y observa cuándo se cumple cada expresión.</p>
+      <label for="xSlider" class="math">x = <span id="xVal">0</span></label>
+      <input type="range" id="xSlider" min="-6" max="8" step="0.5" value="0">
+      <div id="explore" style="margin-top:10px"></div>
+      <svg id="exploreNL" class="nl" viewBox="0 0 600 90" aria-label="Recta real"></svg>
     </div>
   </div>
 
-  <!-- BARRA SUPERIOR ACADÉMICA -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 py-2.5 sm:px-6">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-      <!-- Marca -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-lab-indigo text-white font-mono font-bold text-base flex items-center justify-center shadow-sm border border-slate-900">
-          ≤ℝ
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-slate-900 leading-none">
-              Inecuación<span class="text-lab-indigo">Lab</span> <span class="text-xs font-mono bg-indigo-50 text-lab-indigo border border-indigo-200 px-1.5 py-0.5 rounded-md">U</span>
-            </h1>
-            <span id="session-mode-pill" class="hidden sm:inline-flex text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-              ⚔️ Competencia
-            </span>
-          </div>
-          <p class="text-[11px] font-semibold text-slate-500 hidden sm:block">Resolución de Inecuaciones e Intervalos</p>
-        </div>
+  <h2 style="margin-top:28px">Propiedades que usarás</h2>
+  <div class="grid g3">
+    <div class="card"><h3>1 · Sumar o restar</h3><p>Puedes sumar o restar el mismo número en ambos lados; el sentido <b>no cambia</b>.</p><p class="math">x + 4 &lt; 9 ⇒ x &lt; 5</p></div>
+    <div class="card"><h3>2 · Multiplicar o dividir por positivo</h3><p>El sentido de la desigualdad <b>se conserva</b>.</p><p class="math">3x ≥ 12 ⇒ x ≥ 4</p></div>
+    <div class="card" style="border-color:var(--rose)"><h3>3 · Multiplicar o dividir por negativo</h3><p>El sentido de la desigualdad <b>se invierte</b>.</p><p class="math">−2x &lt; 8 ⇒ x &gt; −4</p></div>
+    <div class="card"><h3>4 · Inecuación doble</h3><p>Opera los <b>tres miembros</b> a la vez.</p><p class="math">−1 &lt; 2x+3 ≤ 7 ⇒ −2 &lt; x ≤ 2</p></div>
+    <div class="card"><h3>5 · Cuadráticas</h3><p>Lleva todo a la forma <span class="math">ax²+bx+c ⋚ 0</span>, halla las raíces (puntos críticos), divide la recta en intervalos y analiza el <b>signo</b> en cada uno.</p></div>
+    <div class="card"><h3>6 · Racionales y dominio</h3><p>El denominador <b>nunca</b> puede ser 0: esos valores se excluyen siempre con paréntesis, aunque el símbolo sea ≤ o ≥.</p></div>
+  </div>
+
+  <h2 style="margin-top:28px">Notación de intervalos</h2>
+  <div class="grid g2">
+    <div class="card">
+      <table class="compare">
+        <tr><th>Desigualdad</th><th>Intervalo</th><th>Extremos</th></tr>
+        <tr><td class="math">x &lt; 3</td><td class="math">(−∞, 3)</td><td>3 no se incluye: paréntesis, punto vacío ○</td></tr>
+        <tr><td class="math">x ≥ −2</td><td class="math">[−2, ∞)</td><td>−2 se incluye: corchete, punto lleno ●</td></tr>
+        <tr><td class="math">−1 &lt; x ≤ 4</td><td class="math">(−1, 4]</td><td>Intervalo acotado</td></tr>
+        <tr><td class="math">x ≤ 1 o x &gt; 5</td><td class="math">(−∞, 1] ∪ (5, ∞)</td><td>Unión de intervalos</td></tr>
+      </table>
+      <p class="muted" style="margin-top:10px">El infinito <b>siempre</b> va con paréntesis: no es un número que se alcance.</p>
+    </div>
+    <div class="card">
+      <h3>Ejemplo resuelto: <span class="math">x² − x − 6 ≤ 0</span></h3>
+      <ol style="padding-left:20px">
+        <li>Factorizo: <span class="math">(x − 3)(x + 2) ≤ 0</span>.</li>
+        <li>Puntos críticos: <span class="math">x = −2</span> y <span class="math">x = 3</span>.</li>
+        <li>Intervalos: <span class="math">(−∞,−2)</span>, <span class="math">(−2,3)</span>, <span class="math">(3,∞)</span>.</li>
+        <li>Signo con un valor de prueba: <span class="math">x=−3 → (+)</span>, <span class="math">x=0 → (−)</span>, <span class="math">x=4 → (+)</span>.</li>
+        <li>Busco ≤ 0: el tramo negativo y las raíces (porque es ≤).</li>
+        <li>Solución: <span class="math">[−2, 3]</span>.</li>
+      </ol>
+      <svg id="exampleNL" class="nl" viewBox="0 0 600 90" aria-label="Recta con el intervalo de -2 a 3 cerrado"></svg>
+    </div>
+  </div>
+  <div class="row" style="margin-top:20px"><span class="spacer"></span><button class="btn pri" data-go="practica">Ir a practicar ▸</button></div>
+</section>
+
+<!-- ================= PRACTICA ================= -->
+<section class="view" id="v-practica">
+  <div id="lvlScreen">
+    <span class="tag">Practica guiada</span>
+    <h2>Elige un nivel</h2>
+    <p class="muted">Cada nivel tiene 4 ejercicios. Para desbloquear el siguiente necesitas una nota de 3,0 o más. Cada paso se revisa antes de avanzar.</p>
+    <div class="row" style="margin-bottom:14px">
+      <span><b>Respuesta final:</b></span>
+      <button class="pick on" data-mode="mc">Opción múltiple</button>
+      <button class="pick" data-mode="kb">Teclado</button>
+    </div>
+    <div class="grid g3" id="lvlGrid"></div>
+  </div>
+  <div id="exScreen" hidden>
+    <div class="hud">
+      <button class="btn ghost" id="exBack">◂ Niveles</button>
+      <span class="pill" id="exLvl"></span>
+      <span class="pill" id="exCount"></span>
+      <span class="pill" id="exScore"></span>
+    </div>
+    <div class="card">
+      <p class="muted" style="margin:0 0 6px">Resuelve la inecuación:</p>
+      <div class="big-math" id="exIneq"></div>
+      <div class="steps" id="exSteps"></div>
+    </div>
+  </div>
+  <div id="lvlDone" hidden></div>
+</section>
+
+<!-- ================= JUEGOS ================= -->
+<section class="view" id="v-juegos">
+  <div id="gMenu">
+    <span class="tag">Prácticas evaluativas</span>
+    <h2>Juegos</h2>
+    <div class="grid g2">
+      <div class="card">
+        <h3>⚡ Carrera de Intervalos</h3>
+        <p class="muted">10 preguntas rápidas de opción múltiple: ecuación o inecuación, lectura de la recta, propiedades y conjuntos solución. Ganas más puntos si respondes rápido. Nota = aciertos × 0,5.</p>
+        <div class="row"><button class="btn pri" data-play="carrera" data-mode="solo">Individual</button><button class="btn" data-play="carrera" data-mode="local">Por turnos (2–8)</button><button class="btn teal" data-room="carrera">Sala en línea</button></div>
       </div>
-
-      <!-- Jugador en Turno + Controles Rápidos -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Jugador Activo -->
-        <button type="button" onclick="openPlayersModal()" class="tactile-btn bg-indigo-50 text-slate-900 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-bold" title="Gestionar jugadores o cambiar turno">
-          <span id="header-active-avatar" class="text-base">🎓</span>
-          <span id="header-active-name" class="max-w-[110px] sm:max-w-[150px] truncate">Estudiante</span>
-          <span class="text-[10px] font-extrabold bg-white border border-slate-300 px-1.5 py-0.5 rounded-md text-slate-600 hidden md:inline">Cambiar</span>
-        </button>
-
-        <!-- Puntaje del Jugador Activo -->
-        <div class="flex items-center gap-1.5 bg-slate-900 text-white rounded-xl px-3 py-1.5 text-xs sm:text-sm font-mono font-bold">
-          <span>🏆</span>
-          <span id="header-active-score">0</span>
-          <span class="text-amber-300 text-xs" id="header-active-streak">🔥0</span>
-        </div>
-
-        <!-- Botón Jugadores / Tabla -->
-        <button type="button" onclick="openPlayersModal()" class="tactile-btn bg-white text-slate-800 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1">
-          <span>👥</span>
-          <span class="hidden sm:inline">Jugadores</span>
-        </button>
-
-        <!-- Botón Sonido Sintetizado -->
-        <button type="button" id="btn-sound" onclick="toggleSound()" title="Activar / Silenciar Sonido" class="tactile-btn bg-white p-2 rounded-xl text-slate-800 flex items-center justify-center">
-          <span id="sound-icon" class="text-base sm:text-lg">🔊</span>
-        </button>
+      <div class="card">
+        <h3>🧭 Desafío de Signos</h3>
+        <p class="muted">4 inecuaciones (lineal, doble, cuadrática y racional) resueltas paso a paso con tabla de signos y respuesta en el teclado. Al final justificas una por escrito. Nota = 70 % procedimiento + 30 % justificación.</p>
+        <div class="row"><button class="btn pri" data-play="signos" data-mode="solo">Individual</button><button class="btn" data-play="signos" data-mode="local">Por turnos (2–8)</button><button class="btn teal" data-room="signos">Sala en línea</button></div>
       </div>
     </div>
-  </header>
-
-  <!-- CONTENEDOR PRINCIPAL -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-4 sm:px-6 sm:py-6 flex flex-col gap-5">
-
-    <!-- CONFIGURACIÓN ACADÉMICA: Tema Universitario, Dificultad y Modo de Respuesta -->
-    <section class="acad-card p-3.5 sm:p-4 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3.5">
-      <!-- Tema de Inecuaciones -->
-      <div class="flex flex-col gap-1">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">1. Tema de Inecuaciones</span>
-        <div class="flex flex-wrap gap-1.5" id="topic-selector">
-          <button type="button" data-topic="mixed" class="topic-btn tactile-btn bg-lab-indigo text-white px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">⚛️ Mixto</button>
-          <button type="button" data-topic="linear" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">📏 Lineales</button>
-          <button type="button" data-topic="quadratic" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm"> parabola Cuadráticas</button>
-          <button type="button" data-topic="abs" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">|x| Valor Absoluto</button>
-          <button type="button" data-topic="rational" class="topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm">➗ Racionales / Dobles</button>
-        </div>
-      </div>
-
-      <!-- Nivel Universitario -->
-      <div class="flex flex-col gap-1">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">2. Nivel</span>
-        <div class="flex flex-wrap gap-1.5" id="diff-selector">
-          <button type="button" data-diff="basic" class="diff-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs">Básico Univ.</button>
-          <button type="button" data-diff="intermediate" class="diff-btn tactile-btn bg-amber-100 text-slate-900 px-3 py-1.5 rounded-xl font-bold text-xs">Intermedio</button>
-          <button type="button" data-diff="challenge" class="diff-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs">🔥 Desafío (Examen)</button>
-        </div>
-      </div>
-
-      <!-- Modo de Respuesta -->
-      <div class="flex flex-col gap-1">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">3. Respuesta</span>
-        <div class="flex gap-1.5" id="mode-selector">
-          <button type="button" data-mode="choice" class="mode-btn tactile-btn bg-lab-teal text-white px-3 py-1.5 rounded-xl font-bold text-xs">🎯 Opción Múltiple</button>
-          <button type="button" data-mode="keypad" class="mode-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs">⌨️ Teclado Táctil</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- CUERPO DE TRABAJO: Columna Izquierda (Mascota + Tabla de Posiciones) | Columna Derecha (Problema + Respuesta + Pasos) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-
-      <!-- COLUMNA IZQUIERDA (4 cols) -->
-      <aside class="lg:col-span-4 flex flex-col gap-5">
-
-        <!-- MASCOTA SVG ACADÉMICA ("Prof. Gauss") -->
-        <section class="acad-card p-4 sm:p-5 flex flex-col items-center text-center">
-          <div class="w-full flex items-center justify-between mb-1">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full border border-slate-200">
-              Asistente: Prof. Gauss
-            </span>
-            <span id="mascot-status-badge" class="text-xs font-extrabold text-lab-indigo">En guardia</span>
-          </div>
-
-          <div id="mascot-click-area" onclick="interactWithMascot()" class="my-1.5 cursor-pointer select-none" title="Haz clic para pedir un consejo al Prof. Gauss">
-            <svg id="gauss-svg" class="w-32 h-32 sm:w-36 sm:h-36 gauss-idle" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Sombra -->
-              <ellipse cx="90" cy="166" rx="44" ry="7" fill="#E2E8F0" />
-
-              <!-- Cuerpo académico -->
-              <path d="M46 94C46 58 64 38 90 38C116 38 134 58 134 94C134 132 116 154 90 154C64 154 46 132 46 94Z" fill="#4F46E5" stroke="#0F172A" stroke-width="3.5"/>
-
-              <!-- Plumas superiores -->
-              <path d="M53 52L42 28L68 43Z" fill="#4338CA" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
-              <path d="M127 52L138 28L112 43Z" fill="#4338CA" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>
-
-              <!-- Birrete universitario -->
-              <polygon points="90,13 45,29 90,43 135,29" fill="#0F172A" stroke="#0F172A" stroke-width="2" stroke-linejoin="round"/>
-              <path d="M65 36V45C65 45 76 50 90 50C104 50 115 45 115 45V36" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
-              <path d="M128 31V49" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="128" cy="51" r="3.5" fill="#F59E0B" stroke="#0F172A" stroke-width="1.5"/>
-
-              <!-- Pecho claro con símbolo de desigualdad -->
-              <path d="M63 103C63 85 75 75 90 75C105 75 117 85 117 103C117 128 105 146 90 146C75 146 63 128 63 103Z" fill="#F8FAFC" stroke="#0F172A" stroke-width="3"/>
-              <text x="90" y="118" text-anchor="middle" fill="#4F46E5" font-family="JetBrains Mono, monospace" font-weight="700" font-size="22">≤</text>
-
-              <!-- Alas -->
-              <path class="gauss-wing-l" d="M47 86C31 94 28 116 38 130C45 138 52 128 52 114" fill="#3730A3" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
-              <path class="gauss-wing-r" d="M133 86C149 94 152 116 142 130C135 138 128 128 128 114" fill="#3730A3" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
-
-              <!-- Patas -->
-              <path d="M72 153V161M66 161H78" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
-              <path d="M108 153V161M102 161H114" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
-
-              <!-- Ojos -->
-              <circle cx="71" cy="66" r="17" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
-              <circle cx="109" cy="66" r="17" fill="#FFFFFF" stroke="#0F172A" stroke-width="3"/>
-
-              <!-- Gafas rectangulares de investigador -->
-              <rect x="52" y="54" width="36" height="24" rx="6" stroke="#F59E0B" stroke-width="2.8" fill="none"/>
-              <rect x="92" y="54" width="36" height="24" rx="6" stroke="#F59E0B" stroke-width="2.8" fill="none"/>
-              <line x1="88" y1="65" x2="92" y2="65" stroke="#0F172A" stroke-width="3.5"/>
-
-              <!-- Pupilas Normales -->
-              <g id="gauss-eyes-normal" class="gauss-eyelid">
-                <circle cx="72" cy="66" r="7" fill="#0F172A"/>
-                <circle cx="74.5" cy="63.5" r="2.3" fill="#FFFFFF"/>
-                <circle cx="108" cy="66" r="7" fill="#0F172A"/>
-                <circle cx="110.5" cy="63.5" r="2.3" fill="#FFFFFF"/>
-              </g>
-
-              <!-- Ojos Felices -->
-              <g id="gauss-eyes-happy" class="hidden">
-                <path d="M62 68C65 61 77 61 80 68" stroke="#0F172A" stroke-width="3.8" stroke-linecap="round"/>
-                <path d="M100 68C103 61 115 61 118 68" stroke="#0F172A" stroke-width="3.8" stroke-linecap="round"/>
-              </g>
-
-              <!-- Ojos Analíticos / Error -->
-              <g id="gauss-eyes-sad" class="hidden">
-                <circle cx="71" cy="67" r="5.5" fill="#0F172A"/>
-                <circle cx="109" cy="67" r="5.5" fill="#0F172A"/>
-                <line x1="57" y1="50" x2="78" y2="47" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-                <line x1="123" y1="50" x2="102" y2="47" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
-              </g>
-
-              <!-- Pico -->
-              <path d="M84 74L96 74L90 85Z" fill="#F59E0B" stroke="#0F172A" stroke-width="2.8" stroke-linejoin="round"/>
-            </svg>
-          </div>
-
-          <div class="w-full bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-left">
-            <p id="gauss-message" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
-              ¡Bienvenido al laboratorio! Recuerda: si multiplicas o divides ambos lados de una inecuación por un número negativo, el sentido de la desigualdad se invierte.
-            </p>
-          </div>
-
-          <div class="w-full mt-3 flex items-center justify-between text-xs font-bold text-slate-500">
-            <span id="turn-indicator-text">Turno actual</span>
-            <button type="button" onclick="requestStepHint()" class="text-lab-indigo hover:underline font-extrabold">
-              Ver pista / pasos →
-            </button>
-          </div>
-        </section>
-
-        <!-- TABLA DE POSICIONES (LEADERBOARD) -->
-        <section class="acad-card p-4 sm:p-5">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">🏅</span>
-              <h2 class="font-display font-bold text-base sm:text-lg text-slate-900">Tabla de Posiciones</h2>
-            </div>
-            <button type="button" onclick="openPlayersModal()" class="text-xs font-extrabold text-lab-indigo hover:underline">
-              + Jugadores
-            </button>
-          </div>
-
-          <div id="leaderboard-list" class="flex flex-col gap-2">
-            <!-- Renderizado por JS -->
-          </div>
-        </section>
-
-      </aside>
-
-      <!-- COLUMNA DERECHA (8 cols) -->
-      <div class="lg:col-span-8 flex flex-col gap-5">
-
-        <!-- TARJETA PRINCIPAL DE LA INECUACIÓN -->
-        <section class="acad-card p-5 sm:p-7">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="flex items-center gap-2">
-              <span id="problem-topic-badge" class="bg-indigo-50 text-lab-indigo border border-indigo-200 font-extrabold text-xs px-3 py-1 rounded-full">
-                Inecuación Lineal
-              </span>
-              <span id="problem-diff-badge" class="bg-amber-50 text-amber-800 border border-amber-200 font-extrabold text-xs px-2.5 py-1 rounded-full">
-                Intermedio
-              </span>
-            </div>
-            <div class="text-xs font-extrabold text-slate-500">
-              Turno de: <span id="board-active-player" class="text-slate-900">Estudiante</span> · Ejercicio #<span id="problem-num">1</span>
-            </div>
-          </div>
-
-          <!-- Expresión Matemática -->
-          <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-7 border-2 border-slate-900 shadow-inner flex flex-col items-center justify-center text-center min-h-[126px]">
-            <span class="text-[11px] font-mono uppercase tracking-widest text-indigo-300 mb-2">
-              Determina el conjunto solución en ℝ
-            </span>
-            <div id="inequality-display" class="math-expr text-2xl sm:text-4xl font-bold tracking-tight text-white break-words">
-              −3x + 7 ≥ 16
-            </div>
-          </div>
-
-          <!-- MODO 1: OPCIÓN MÚLTIPLE -->
-          <div id="choice-mode-panel" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <!-- Generado por JS -->
-          </div>
-
-          <!-- MODO 2: TECLADO NUMÉRICO TÁCTIL + CONSTRUCTOR DE INTERVALOS -->
-          <div id="keypad-mode-panel" class="hidden mt-6 flex flex-col gap-3.5">
-            <!-- Visor de Construcción de Respuesta -->
-            <div class="bg-slate-50 border-2 border-slate-300 rounded-2xl p-3.5 sm:p-4">
-              <div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-                <span>Tu Intervalo / Desigualdad</span>
-                <button type="button" onclick="clearKeypadBuffer()" class="text-lab-rose hover:underline">Limpiar todo</button>
-              </div>
-              <div id="keypad-formula-display" class="math-expr min-h-[44px] bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-lg sm:text-xl font-bold text-slate-900 flex items-center justify-between">
-                <span id="keypad-buffer-text" class="break-all text-slate-800"></span>
-                <span id="keypad-placeholder" class="text-slate-400 font-sans text-sm font-semibold">Usa el teclado táctil para escribir el intervalo...</span>
-              </div>
-              <p class="text-[11px] text-slate-500 font-semibold mt-1.5">
-                Ejemplo de formato: <span class="font-mono text-slate-700">(−∞, 3]</span>, <span class="font-mono text-slate-700">(−2, 4)</span>, <span class="font-mono text-slate-700">(−∞, −1) ∪ [2, ∞)</span> o <span class="font-mono text-slate-700">x &gt; 5</span>
-              </p>
-            </div>
-
-            <!-- Chips Matemáticos para Intervalos y Desigualdades -->
-            <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-              <button type="button" onclick="insertToken('(')" class="tactile-btn bg-indigo-50 text-lab-indigo py-2 rounded-xl font-mono font-bold text-base">(</button>
-              <button type="button" onclick="insertToken(')')" class="tactile-btn bg-indigo-50 text-lab-indigo py-2 rounded-xl font-mono font-bold text-base">)</button>
-              <button type="button" onclick="insertToken('[')" class="tactile-btn bg-teal-50 text-lab-teal py-2 rounded-xl font-mono font-bold text-base">[</button>
-              <button type="button" onclick="insertToken(']')" class="tactile-btn bg-teal-50 text-lab-teal py-2 rounded-xl font-mono font-bold text-base">]</button>
-              <button type="button" onclick="insertToken(' ∪ ')" class="tactile-btn bg-amber-50 text-amber-900 py-2 rounded-xl font-mono font-bold text-base" title="Unión">∪</button>
-              <button type="button" onclick="insertToken('−∞')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-xs sm:text-sm" title="Menos infinito">−∞</button>
-              <button type="button" onclick="insertToken('∞')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-base" title="Infinito">∞</button>
-              <button type="button" onclick="insertToken('x ')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-sm">x</button>
-              <button type="button" onclick="insertToken(' ≤ ')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-sm">≤</button>
-              <button type="button" onclick="insertToken(' ≥ ')" class="tactile-btn bg-slate-100 text-slate-800 py-2 rounded-xl font-mono font-bold text-sm">≥</button>
-            </div>
-
-            <!-- Teclado Numérico Táctil Principal -->
-            <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
-              <button type="button" onclick="insertToken('1')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">1</button>
-              <button type="button" onclick="insertToken('2')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">2</button>
-              <button type="button" onclick="insertToken('3')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">3</button>
-              <button type="button" onclick="insertToken('4')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">4</button>
-              <button type="button" onclick="insertToken('5')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">5</button>
-              <button type="button" onclick="backspaceKeypad()" class="tactile-btn bg-amber-100 text-slate-900 py-3 rounded-xl font-bold text-sm">⌫ Borrar</button>
-
-              <button type="button" onclick="insertToken('6')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">6</button>
-              <button type="button" onclick="insertToken('7')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">7</button>
-              <button type="button" onclick="insertToken('8')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">8</button>
-              <button type="button" onclick="insertToken('9')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">9</button>
-              <button type="button" onclick="insertToken('0')" class="tactile-btn bg-white py-3 rounded-xl font-mono font-bold text-lg sm:text-xl">0</button>
-              <button type="button" onclick="insertToken('−')" class="tactile-btn bg-rose-50 text-lab-rose py-3 rounded-xl font-mono font-bold text-xl" title="Signo menos">−</button>
-
-              <button type="button" onclick="insertToken('/')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base" title="Fracción">/</button>
-              <button type="button" onclick="insertToken('.')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">.</button>
-              <button type="button" onclick="insertToken(', ')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">,</button>
-              <button type="button" onclick="insertToken(' < ')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">&lt;</button>
-              <button type="button" onclick="insertToken(' > ')" class="tactile-btn bg-slate-100 py-2.5 rounded-xl font-mono font-bold text-base">&gt;</button>
-              <button type="button" onclick="insertToken('Ø')" class="tactile-btn bg-purple-50 text-lab-violet py-2.5 rounded-xl font-mono font-bold text-base" title="Conjunto vacío">Ø</button>
-            </div>
-
-            <button type="button" id="btn-submit-keypad" onclick="submitKeypadSolution()" class="tactile-btn w-full bg-lab-indigo text-white py-3.5 rounded-xl font-display font-bold text-base sm:text-lg">
-              ✅ Validar Conjunto Solución
-            </button>
-          </div>
-
-          <!-- BANNER DE RETROALIMENTACIÓN INMEDIATA -->
-          <div id="feedback-box" class="hidden mt-5 p-4 rounded-2xl border-2 flex flex-col sm:flex-row items-center justify-between gap-3 step-anim">
-            <div class="flex items-center gap-3 text-center sm:text-left">
-              <span id="feedback-emoji" class="text-3xl">🎯</span>
-              <div>
-                <h3 id="feedback-heading" class="font-display font-bold text-base sm:text-lg text-slate-900">¡Correcto!</h3>
-                <p id="feedback-detail" class="text-xs sm:text-sm font-semibold text-slate-700"></p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="openStepsExplanation()" class="tactile-btn bg-white text-slate-800 px-3.5 py-2.5 rounded-xl font-bold text-xs sm:text-sm">
-                📘 Ver Pasos
-              </button>
-              <button type="button" onclick="advanceTurnAndQuestion()" class="tactile-btn bg-amber-300 text-slate-900 px-4 py-2.5 rounded-xl font-display font-bold text-sm sm:text-base">
-                Siguiente Turno →
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <!-- RETROALIMENTACIÓN VISUAL PASO A PASO -->
-        <section id="steps-card" class="hidden acad-card p-5 sm:p-6 border-indigo-300 step-anim">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-lg bg-lab-indigo text-white font-mono font-bold text-sm flex items-center justify-center">∂</span>
-              <div>
-                <h2 class="font-display font-bold text-lg text-slate-900">Resolución Paso a Paso</h2>
-                <p class="text-xs text-slate-500 font-semibold">Análisis algebraico, puntos críticos y notación de intervalos</p>
-              </div>
-            </div>
-            <button type="button" onclick="document.getElementById('steps-card').classList.add('hidden')" class="text-xs font-extrabold text-slate-400 hover:text-slate-700 px-2 py-1">
-              ✕ Ocultar
-            </button>
-          </div>
-
-          <div id="steps-list" class="flex flex-col gap-3">
-            <!-- Pasos renderizados por JS -->
-          </div>
-        </section>
-
-      </div>
+    <div class="card" style="margin-top:16px" id="roomCard">
+      <h3>Unirse a una sala</h3>
+      <p class="muted" id="roomStatus">Pide el código de 4 letras a quien creó la sala.</p>
+      <form class="row" id="joinForm" autocomplete="off"><input class="inp" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="max-width:160px;text-transform:uppercase;font-family:var(--mono);font-weight:800;letter-spacing:.2em"><button class="btn teal" type="submit">Unirme</button></form>
     </div>
-  </main>
-
-  <script>
-    /**
-     * =========================================================================
-     * 1. MOTOR DE SONIDO SINTETIZADO (Web Audio API)
-     * =========================================================================
-     */
-    const AudioFX = (() => {
-      let ctx = null;
-      let soundOn = true;
-
-      function ensureCtx() {
-        if (!ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) ctx = new AC();
-        }
-        if (ctx && ctx.state === 'suspended') ctx.resume();
-      }
-
-      function tone(freq, type = 'sine', duration = 0.11, vol = 0.14, delay = 0) {
-        if (!soundOn) return;
-        ensureCtx();
-        if (!ctx) return;
-
-        const now = ctx.currentTime + delay;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
-      }
-
-      return {
-        toggle: () => {
-          soundOn = !soundOn;
-          if (soundOn) tone(587.33, 'triangle', 0.1, 0.12);
-          return soundOn;
-        },
-        click: () => tone(460, 'triangle', 0.055, 0.09),
-        key: () => tone(620, 'sine', 0.065, 0.11),
-        correct: () => {
-          tone(523.25, 'triangle', 0.13, 0.16, 0);
-          tone(659.25, 'triangle', 0.13, 0.16, 0.08);
-          tone(783.99, 'triangle', 0.15, 0.16, 0.16);
-          tone(1046.50, 'sine', 0.26, 0.18, 0.24);
-        },
-        wrong: () => {
-          tone(293.66, 'sawtooth', 0.17, 0.09, 0);
-          tone(220.00, 'sawtooth', 0.24, 0.09, 0.14);
-        },
-        turn: () => {
-          tone(440, 'sine', 0.09, 0.1, 0);
-          tone(554.37, 'sine', 0.12, 0.1, 0.08);
-        },
-        hoot: () => {
-          tone(392.00, 'sine', 0.13, 0.12, 0);
-          tone(523.25, 'sine', 0.18, 0.12, 0.12);
-        }
-      };
-    })();
-
-    function toggleSound() {
-      const on = AudioFX.toggle();
-      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
-    }
-
-    /**
-     * =========================================================================
-     * 2. ESTADO GLOBAL Y GESTIÓN MULTIJUGADOR / TABLA DE POSICIONES
-     * =========================================================================
-     */
-    const AVATARS = ['🎓', '📐', '🧠', '🚀', '🦉', '⚡'];
-
-    const appState = {
-      sessionMode: 'competition', // 'competition' | 'solo'
-      selectedAvatar: '🎓',
-      players: [],
-      activePlayerIndex: 0,
-
-      topic: 'mixed',        // 'mixed' | 'linear' | 'quadratic' | 'abs' | 'rational'
-      difficulty: 'intermediate', // 'basic' | 'intermediate' | 'challenge'
-      answerMode: 'choice',  // 'choice' | 'keypad'
-
-      currentProblem: null,
-      questionCount: 1,
-      answered: false,
-      keypadBuffer: ''
-    };
-
-    function renderAvatarPicker() {
-      const picker = document.getElementById('avatar-picker');
-      picker.innerHTML = AVATARS.map(av => {
-        const active = av === appState.selectedAvatar;
-        return `
-          <button type="button" onclick="selectAvatar('${av}')" class="w-8 h-8 rounded-lg flex items-center justify-center text-base transition ${active ? 'bg-indigo-100 ring-2 ring-lab-indigo scale-105' : 'hover:bg-slate-100'}">
-            ${av}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectAvatar(av) {
-      AudioFX.click();
-      appState.selectedAvatar = av;
-      renderAvatarPicker();
-    }
-
-    function setSessionMode(mode) {
-      AudioFX.click();
-      appState.sessionMode = mode;
-      const compBtn = document.getElementById('session-mode-competition');
-      const soloBtn = document.getElementById('session-mode-solo');
-
-      if (mode === 'competition') {
-        compBtn.className = 'tactile-btn bg-lab-indigo text-white p-3 rounded-xl text-left flex items-center gap-3';
-        soloBtn.className = 'tactile-btn bg-white text-slate-800 p-3 rounded-xl text-left flex items-center gap-3';
-      } else {
-        soloBtn.className = 'tactile-btn bg-lab-teal text-white p-3 rounded-xl text-left flex items-center gap-3';
-        compBtn.className = 'tactile-btn bg-white text-slate-800 p-3 rounded-xl text-left flex items-center gap-3';
-      }
-      updateSessionModeBadge();
-    }
-
-    function updateSessionModeBadge() {
-      const pill = document.getElementById('session-mode-pill');
-      if (appState.sessionMode === 'competition') {
-        pill.textContent = '⚔️ Competencia';
-        pill.className = 'hidden sm:inline-flex text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
-      } else {
-        pill.textContent = '🧘 Práctica';
-        pill.className = 'hidden sm:inline-flex text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300';
-      }
-    }
-
-    function addPlayer(name, avatar) {
-      const clean = name.trim();
-      if (clean.length < 2) return false;
-      appState.players.push({
-        id: Date.now() + Math.random(),
-        name: clean,
-        avatar: avatar || AVATARS[appState.players.length % AVATARS.length],
-        score: 0,
-        streak: 0,
-        bestStreak: 0,
-        correct: 0,
-        attempts: 0
-      });
-      renderPlayersModalList();
-      renderLeaderboard();
-      updateActivePlayerHeader();
-      return true;
-    }
-
-    function handleAddPlayerForm(e) {
-      e.preventDefault();
-      const input = document.getElementById('player-name-input');
-      const errEl = document.getElementById('player-form-error');
-      const ok = addPlayer(input.value, appState.selectedAvatar);
-      if (!ok) {
-        AudioFX.wrong();
-        errEl.classList.remove('hidden');
-        return;
-      }
-      AudioFX.click();
-      errEl.classList.add('hidden');
-      input.value = '';
-      input.focus();
-    }
-
-    function addDemoRival() {
-      AudioFX.click();
-      const rivals = ['Sofía M.', 'Andrés R.', 'Camila T.', 'Lucas V.', 'Mariana P.'];
-      const used = new Set(appState.players.map(p => p.name));
-      const candidate = rivals.find(r => !used.has(r)) || `Retador ${appState.players.length + 1}`;
-      addPlayer(candidate, AVATARS[(appState.players.length + 2) % AVATARS.length]);
-    }
-
-    function removePlayer(index) {
-      if (appState.players.length <= 1) return;
-      AudioFX.click();
-      appState.players.splice(index, 1);
-      if (appState.activePlayerIndex >= appState.players.length) {
-        appState.activePlayerIndex = 0;
-      }
-      renderPlayersModalList();
-      renderLeaderboard();
-      updateActivePlayerHeader();
-    }
-
-    function setActivePlayer(index) {
-      if (index < 0 || index >= appState.players.length) return;
-      AudioFX.turn();
-      appState.activePlayerIndex = index;
-      updateActivePlayerHeader();
-      renderLeaderboard();
-      renderPlayersModalList();
-    }
-
-    function renderPlayersModalList() {
-      const list = document.getElementById('modal-players-list');
-      document.getElementById('modal-player-count').textContent = appState.players.length;
-
-      if (appState.players.length === 0) {
-        list.innerHTML = `
-          <div class="col-span-full text-center py-4 text-sm font-semibold text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">
-            Aún no hay estudiantes registrados. Escribe un nombre arriba para comenzar.
-          </div>
-        `;
-        return;
-      }
-
-      list.innerHTML = appState.players.map((p, idx) => {
-        const isCurrent = idx === appState.activePlayerIndex;
-        return `
-          <div class="flex items-center justify-between p-2.5 rounded-xl border ${isCurrent ? 'border-lab-indigo bg-indigo-50/70' : 'border-slate-200 bg-white'}">
-            <button type="button" onclick="setActivePlayer(${idx})" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
-              <span class="text-xl">${p.avatar}</span>
-              <div class="truncate">
-                <div class="font-bold text-sm text-slate-900 truncate">${escapeHTML(p.name)}</div>
-                <div class="text-[11px] font-mono text-slate-500">${p.score} pts · Racha ${p.streak}</div>
-              </div>
-            </button>
-            <div class="flex items-center gap-1.5 ml-2">
-              ${isCurrent ? '<span class="text-[10px] font-extrabold bg-lab-indigo text-white px-2 py-0.5 rounded-full">Turno</span>' : ''}
-              ${appState.players.length > 1 ? `<button type="button" onclick="removePlayer(${idx})" class="text-xs text-slate-400 hover:text-lab-rose px-1.5 py-0.5 font-bold" title="Eliminar">✕</button>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function getActivePlayer() {
-      return appState.players[appState.activePlayerIndex] || {
-        name: 'Estudiante',
-        avatar: '🎓',
-        score: 0,
-        streak: 0,
-        bestStreak: 0,
-        correct: 0,
-        attempts: 0
-      };
-    }
-
-    function updateActivePlayerHeader() {
-      const active = getActivePlayer();
-      document.getElementById('header-active-avatar').textContent = active.avatar;
-      document.getElementById('header-active-name').textContent = active.name;
-      document.getElementById('header-active-score').textContent = active.score;
-      document.getElementById('header-active-streak').textContent = `🔥${active.streak}`;
-      document.getElementById('board-active-player').textContent = `${active.avatar} ${active.name}`;
-      document.getElementById('turn-indicator-text').textContent = `Turno: ${active.name}`;
-    }
-
-    function renderLeaderboard() {
-      const container = document.getElementById('leaderboard-list');
-      if (appState.players.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 font-semibold">Sin jugadores registrados.</p>';
-        return;
-      }
-
-      // Ordenar por puntaje descendente, luego precisión
-      const ranked = appState.players
-        .map((p, originalIdx) => ({ ...p, originalIdx }))
-        .sort((a, b) => {
-          if (b.score !== a.score) return b.score - a.score;
-          const accA = a.attempts ? a.correct / a.attempts : 0;
-          const accB = b.attempts ? b.correct / b.attempts : 0;
-          return accB - accA;
-        });
-
-      const medals = ['🥇', '🥈', '🥉'];
-
-      container.innerHTML = ranked.map((p, rankIdx) => {
-        const isTurn = p.originalIdx === appState.activePlayerIndex;
-        const acc = p.attempts > 0 ? Math.round((p.correct / p.attempts) * 100) : 0;
-        const posLabel = medals[rankIdx] || `#${rankIdx + 1}`;
-
-        return `
-          <div onclick="setActivePlayer(${p.originalIdx})" class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl border transition ${isTurn ? 'border-lab-indigo bg-indigo-50/80 ring-1 ring-lab-indigo/30' : 'border-slate-200 bg-white hover:bg-slate-50'}">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="font-mono font-bold text-sm w-6 text-center">${posLabel}</span>
-              <span class="text-lg">${p.avatar}</span>
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-bold text-sm text-slate-900 truncate">${escapeHTML(p.name)}</span>
-                  ${isTurn ? '<span class="text-[10px] font-extrabold bg-lab-indigo text-white px-1.5 py-0.2 rounded">TURNO</span>' : ''}
-                </div>
-                <div class="text-[11px] font-semibold text-slate-500">
-                  Precisión ${acc}% · 🔥${p.streak}
-                </div>
-              </div>
-            </div>
-            <div class="font-mono font-bold text-sm sm:text-base text-slate-900 ml-2">
-              ${p.score} <span class="text-[11px] font-sans font-bold text-slate-400">pts</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openPlayersModal() {
-      AudioFX.click();
-      renderAvatarPicker();
-      renderPlayersModalList();
-      if (appState.players.length > 0) {
-        document.getElementById('btn-close-players-modal').classList.remove('hidden');
-      }
-      document.getElementById('players-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('player-name-input').focus(), 80);
-    }
-
-    function closePlayersModalIfReady() {
-      if (appState.players.length > 0) {
-        AudioFX.click();
-        document.getElementById('players-modal').classList.add('hidden');
-      }
-    }
-
-    function startOrResumeSession() {
-      const input = document.getElementById('player-name-input');
-      if (appState.players.length === 0) {
-        const added = addPlayer(input.value, appState.selectedAvatar);
-        if (!added) {
-          AudioFX.wrong();
-          document.getElementById('player-form-error').classList.remove('hidden');
-          input.focus();
-          return;
-        }
-      }
-      AudioFX.turn();
-      document.getElementById('player-form-error').classList.add('hidden');
-      document.getElementById('players-modal').classList.add('hidden');
-      updateActivePlayerHeader();
-      renderLeaderboard();
-      if (!appState.currentProblem) {
-        appState.currentProblem = generateInequalityProblem();
-        renderProblemUI();
-      }
-    }
-
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    /**
-     * =========================================================================
-     * 3. GENERADOR UNIVERSITARIO DE INECUACIONES Y SOLUCIONADOR PASO A PASO
-     * =========================================================================
-     */
-    function randInt(min, max) {
-      return Math.floor(Math.random() * (max - min + 1)) + min;
-    }
-
-    function pick(arr) {
-      return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    function fmtNum(n) {
-      return n < 0 ? `−${Math.abs(n)}` : `${n}`;
-    }
-
-    function fmtSignedTerm(coeff, varStr = 'x') {
-      if (coeff === 1) return `+ ${varStr}`;
-      if (coeff === -1) return `− ${varStr}`;
-      if (coeff > 0) return `+ ${coeff}${varStr}`;
-      return `− ${Math.abs(coeff)}${varStr}`;
-    }
-
-    function fmtSignedConst(c) {
-      if (c > 0) return `+ ${c}`;
-      if (c < 0) return `− ${Math.abs(c)}`;
-      return '';
-    }
-
-    function flipSign(sym) {
-      const map = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
-      return map[sym] || sym;
-    }
-
-    /**
-     * Normaliza cadenas de intervalos o desigualdades ingresadas por el usuario
-     * para validar con inteligencia en el teclado táctil.
-     */
-    function normalizeMathString(str) {
-      return str
-        .toLowerCase()
-        .replace(/\s+/g, '')
-        .replace(/−/g, '-')
-        .replace(/–/g, '-')
-        .replace(/≤/g, '<=')
-        .replace(/≥/g, '>=')
-        .replace(/∪/g, 'u')
-        .replace(/infinito/g, 'inf')
-        .replace(/∞/g, 'inf')
-        .replace(/∅/g, 'empty')
-        .replace(/ø/g, 'empty');
-    }
-
-    function generateInequalityProblem() {
-      const topics = ['linear', 'quadratic', 'abs', 'rational'];
-      const topic = appState.topic === 'mixed' ? pick(topics) : appState.topic;
-
-      if (topic === 'linear') return genLinearProblem();
-      if (topic === 'quadratic') return genQuadraticProblem();
-      if (topic === 'abs') return genAbsProblem();
-      return genRationalProblem();
-    }
-
-    // --- 3A. INECUACIONES LINEALES (incluyendo inversión de signo con coeficiente negativo) ---
-    function genLinearProblem() {
-      const diff = appState.difficulty;
-      const syms = ['<', '≤', '>', '≥'];
-      const sym = pick(syms);
-
-      // En intermedio/desafío favorecemos coeficiente resultante negativo para practicar inversión de signo
-      let a = randInt(2, diff === 'basic' ? 5 : 8);
-      if (diff !== 'basic' && Math.random() < 0.65) a = -a;
-
-      let c = diff === 'basic' ? 0 : randInt(1, 5);
-      if (diff === 'challenge' && Math.random() < 0.5) c = -c;
-
-      // Queremos solución limpia: x = root (entero o medio)
-      const root = randInt(-6, 6);
-      // Ecuación base: a*x + b_left sym c*x + d_right
-      // Elegimos b_left y calculamos d_right para que la solución sea exactamente root
-      const bLeft = randInt(-9, 9);
-      const netCoeff = a - c; // (a - c)x sym (dRight - bLeft)
-      const rhsVal = netCoeff * root;
-      const dRight = rhsVal + bLeft;
-
-      const leftExpr = c !== 0
-        ? `${fmtNum(a)}x ${fmtSignedConst(bLeft)}`
-        : `${fmtNum(a)}x ${fmtSignedConst(bLeft)}`;
-      const rightExpr = c !== 0
-        ? `${fmtNum(c)}x ${fmtSignedConst(dRight)}`
-        : `${fmtNum(dRight)}`;
-
-      const display = `${leftExpr} ${sym} ${rightExpr}`;
-
-      // Resolver: netCoeff * x sym rhsVal
-      let finalSym = sym;
-      let flipped = false;
-      if (netCoeff < 0) {
-        finalSym = flipSign(sym);
-        flipped = true;
-      }
-
-      const absCoeff = Math.abs(netCoeff);
-      const fracStr = absCoeff === 1
-        ? fmtNum(root)
-        : (rhsVal % absCoeff === 0 ? fmtNum(rhsVal / absCoeff) : `${fmtNum(rhsVal)}/${absCoeff}`);
-
-      const exactVal = rhsVal / netCoeff;
-      const closed = finalSym === '≤' || finalSym === '≥';
-      const isUpper = finalSym === '<' || finalSym === '≤';
-
-      const correctInterval = isUpper
-        ? `(−∞, ${fracStr}${closed ? ']' : ')'}`
-        : `[${closed ? '' : ''}${closed ? '[' : '('}${fracStr}, ∞)`;
-
-      // Corregir paréntesis/corchete izquierdo cuando es inferior
-      const cleanCorrect = isUpper
-        ? `(−∞, ${fracStr}${closed ? ']' : ')'}`
-        : `${closed ? '[' : '('}${fracStr}, ∞)`;
-
-      // Distractores universitarios típicos:
-      // 1. Olvidar invertir el signo al dividir entre negativo
-      const wrongFlipSym = flipped ? sym : flipSign(sym);
-      const wrongClosed = wrongFlipSym === '≤' || wrongFlipSym === '≥';
-      const wrongIsUpper = wrongFlipSym === '<' || wrongFlipSym === '≤';
-      const dist1 = wrongIsUpper
-        ? `(−∞, ${fracStr}${wrongClosed ? ']' : ')'}`
-        : `${wrongClosed ? '[' : '('}${fracStr}, ∞)`;
-
-      // 2. Error en frontera abierta/cerrada
-      const dist2 = isUpper
-        ? `(−∞, ${fracStr}${!closed ? ']' : ')'}`
-        : `${!closed ? '[' : '('}${fracStr}, ∞)`;
-
-      // 3. Desplazamiento en el valor crítico
-      const altVal = fmtNum(root + (isUpper ? 1 : -1));
-      const dist3 = isUpper
-        ? `(−∞, ${altVal}${closed ? ']' : ')'}`
-        : `${closed ? '[' : '('}${altVal}, ∞)`;
-
-      const options = buildFourOptions(cleanCorrect, [dist1, dist2, dist3]);
-
-      const acceptedAliases = [
-        cleanCorrect,
-        isUpper ? `x ${finalSym} ${fracStr}` : `x ${finalSym} ${fracStr}`,
-        `${fracStr} ${finalSym === '<' ? '>' : finalSym === '≤' ? '≥' : finalSym === '>' ? '<' : '≤'} x`
-      ];
-
-      const steps = [
-        {
-          title: 'Agrupar términos semejantes (variables a un lado, constantes al otro)',
-          desc: 'Restamos o sumamos términos en ambos miembros manteniendo la desigualdad.',
-          code: `${fmtNum(netCoeff)}x ${finalSym} ${fmtNum(rhsVal)}`
-        },
-        {
-          title: flipped ? '¡Atención! Dividir entre un coeficiente negativo invierte el signo' : 'Despejar la variable x',
-          desc: flipped
-            ? `Como el coeficiente de x es ${fmtNum(netCoeff)} < 0, al dividir entre ${fmtNum(netCoeff)} cambiamos "${sym}" por "${finalSym}".`
-            : `Dividimos ambos lados entre ${fmtNum(netCoeff)} sin cambiar el sentido de la desigualdad.`,
-          code: `x ${finalSym} ${fracStr}`
-        },
-        {
-          title: 'Escribir en notación de intervalos',
-          desc: `El extremo en ${fracStr} es ${closed ? 'cerrado [ ] porque incluye igualdad' : 'abierto ( ) porque la desigualdad es estricta'}.`,
-          code: cleanCorrect
-        }
-      ];
-
-      return {
-        topicLabel: 'Inecuación Lineal',
-        display,
-        correctAnswer: cleanCorrect,
-        acceptedAliases,
-        options,
-        steps
-      };
-    }
-
-    // --- 3B. INECUACIONES CUADRÁTICAS (Factorización y cementerio de signos) ---
-    function genQuadraticProblem() {
-      const diff = appState.difficulty;
-      const syms = ['<', '≤', '>', '≥'];
-      const sym = pick(syms);
-
-      // Raíces reales r1 < r2
-      let r1 = randInt(-5, 2);
-      let r2 = r1 + randInt(2, diff === 'basic' ? 4 : 6);
-      const lead = diff === 'challenge' && Math.random() < 0.4 ? -1 : 1;
-
-      // Expandir lead * (x - r1)(x - r2) = lead * (x^2 - (r1+r2)x + r1*r2)
-      const s = r1 + r2;
-      const p = r1 * r2;
-      const bCoeff = -lead * s;
-      const cCoeff = lead * p;
-
-      const aStr = lead === 1 ? 'x²' : '−x²';
-      const bStr = bCoeff !== 0 ? ` ${fmtSignedTerm(bCoeff, 'x')}` : '';
-      const cStr = cCoeff !== 0 ? ` ${fmtSignedConst(cCoeff)}` : '';
-      const display = `${aStr}${bStr}${cStr} ${sym} 0`;
-
-      // Si lead = -1, multiplicamos por -1 e invertimos desigualdad para leer signos fácilmente
-      const effLead = lead < 0 ? 1 : 1;
-      const effSym = lead < 0 ? flipSign(sym) : sym;
-
-      const closed = effSym === '≤' || effSym === '≥';
-      const lBr = closed ? '[' : '(';
-      const rBr = closed ? ']' : ')';
-
-      // Para (x - r1)(x - r2) con r1 < r2:
-      // < o ≤ => intervalo acotado [r1, r2] o (r1, r2)
-      // > o ≥ => unión (−∞, r1] ∪ [r2, ∞) o (−∞, r1) ∪ (r2, ∞)
-      const isBounded = effSym === '<' || effSym === '≤';
-      const correctInterval = isBounded
-        ? `${lBr}${fmtNum(r1)}, ${fmtNum(r2)}${rBr}`
-        : `(−∞, ${fmtNum(r1)}${rBr} ∪ ${lBr}${fmtNum(r2)}, ∞)`;
-
-      const dist1 = !isBounded
-        ? `${lBr}${fmtNum(r1)}, ${fmtNum(r2)}${rBr}`
-        : `(−∞, ${fmtNum(r1)}${rBr} ∪ ${lBr}${fmtNum(r2)}, ∞)`;
-
-      const dist2 = isBounded
-        ? `(−∞, ${fmtNum(r1)}${rBr} ∪ ${lBr}${fmtNum(r2)}, ∞)`
-        : `(−∞, ${fmtNum(r2)}${rBr} ∪ ${lBr}${fmtNum(r1)}, ∞)`;
-
-      const dist3 = isBounded
-        ? `${lBr}${fmtNum(-r2)}, ${fmtNum(-r1)}${rBr}`
-        : `${lBr}${fmtNum(r1)}, ${fmtNum(r2)}${rBr}`;
-
-      const options = buildFourOptions(correctInterval, [dist1, dist2, dist3]);
-
-      const steps = [
-        {
-          title: 'Factorizar la expresión cuadrática y hallar raíces críticas',
-          desc: lead < 0
-            ? `Multiplicamos por −1 (invirtiendo "${sym}" a "${effSym}") y factorizamos:`
-            : 'Factorizamos el trinomio para identificar los puntos críticos:',
-          code: `(x ${fmtSignedConst(-r1)})(x ${fmtSignedConst(-r2)}) ${effSym} 0  →  x₁ = ${r1}, x₂ = ${r2}`
-        },
-        {
-          title: 'Análisis de signos en los tres intervalos de la recta real',
-          desc: `Evaluamos signos en (−∞, ${r1}), (${r1}, ${r2}) y (${r2}, ∞): el producto es positivo en los extremos y negativo entre ${r1} y ${r2}.`,
-          code: isBounded ? `Buscamos ≤ 0 / < 0 → Zona central entre ${r1} y ${r2}` : `Buscamos ≥ 0 / > 0 → Zonas exteriores a [${r1}, ${r2}]`
-        },
-        {
-          title: 'Fronteras y conjunto solución final',
-          desc: closed ? 'Como incluye igualdad, los extremos son cerrados [ ].' : 'Como es desigualdad estricta, los extremos son abiertos ( ).',
-          code: correctInterval
-        }
-      ];
-
-      return {
-        topicLabel: 'Inecuación Cuadrática',
-        display,
-        correctAnswer: correctInterval,
-        acceptedAliases: [correctInterval],
-        options,
-        steps
-      };
-    }
-
-    // --- 3C. VALOR ABSOLUTO |ax + b| < c  o  |ax + b| >= c ---
-    function genAbsProblem() {
-      const a = pick([1, 2, 3, 4]);
-      const b = randInt(-6, 6);
-      const c = randInt(2, 8);
-      const isLess = Math.random() < 0.55;
-      const closed = Math.random() < 0.5;
-      const sym = isLess ? (closed ? '≤' : '<') : (closed ? '≥' : '>');
-
-      // |ax + b| sym c
-      // Extremos de x: (-c - b)/a y (c - b)/a
-      const loRaw = (-c - b) / a;
-      const hiRaw = (c - b) / a;
-      const loStr = Number.isInteger(loRaw) ? fmtNum(loRaw) : `${fmtNum(-c - b)}/${a}`;
-      const hiStr = Number.isInteger(hiRaw) ? fmtNum(hiRaw) : `${fmtNum(c - b)}/${a}`;
-
-      const display = `|${a === 1 ? '' : a}x ${fmtSignedConst(b)}| ${sym} ${c}`;
-
-      const lBr = closed ? '[' : '(';
-      const rBr = closed ? ']' : ')';
-
-      let correctInterval;
-      let wrongTypeInterval;
-      if (isLess) {
-        correctInterval = `${lBr}${loStr}, ${hiStr}${rBr}`;
-        wrongTypeInterval = `(−∞, ${loStr}${rBr} ∪ ${lBr}${hiStr}, ∞)`;
-      } else {
-        correctInterval = `(−∞, ${loStr}${rBr} ∪ ${lBr}${hiStr}, ∞)`;
-        wrongTypeInterval = `${lBr}${loStr}, ${hiStr}${rBr}`;
-      }
-
-      const dist1 = wrongTypeInterval;
-      const dist2 = isLess
-        ? `${closed ? '(' : '['}${loStr}, ${hiStr}${closed ? ')' : ']'}`
-        : `(−∞, ${loStr}${closed ? ']' : ')'} ∪ ${closed ? '[' : '('}${hiStr}, ∞)`;
-      const dist3 = isLess
-        ? `${lBr}${hiStr}, ${loStr}${rBr}`
-        : `(−∞, ${hiStr}${rBr} ∪ ${lBr}${loStr}, ∞)`;
-
-      const options = buildFourOptions(correctInterval, [dist1, dist2, dist3]);
-
-      const steps = [
-        {
-          title: 'Aplicar la propiedad de desigualdad con valor absoluto',
-          desc: isLess
-            ? `|u| ${sym} k equivale a la desigualdad compuesta: −k ${sym} u ${sym} k.`
-            : `|u| ${sym} k equivale a separar en dos casos: u ${sym} −k  o  u ${flipSign(sym)} k.`,
-          code: isLess
-            ? `${fmtNum(-c)} ${sym} ${a === 1 ? '' : a}x ${fmtSignedConst(b)} ${sym} ${c}`
-            : `${a === 1 ? '' : a}x ${fmtSignedConst(b)} ${sym} ${fmtNum(-c)}   ∪   ${a === 1 ? '' : a}x ${fmtSignedConst(b)} ${flipSign(sym)} ${c}`
-        },
-        {
-          title: 'Despejar x en ambos extremos',
-          desc: `Restamos ${b === 0 ? '0' : b} y dividimos entre ${a} para obtener los puntos frontera.`,
-          code: `x₁ = ${loStr}   y   x₂ = ${hiStr}`
-        },
-        {
-          title: 'Expresar el conjunto solución en notación de intervalos',
-          desc: isLess
-            ? 'Al ser una intersección acotada, se escribe como un solo intervalo.'
-            : 'Al ser una unión de dos semirrectas disjuntas, se conecta con ∪.',
-          code: correctInterval
-        }
-      ];
-
-      return {
-        topicLabel: 'Valor Absoluto',
-        display,
-        correctAnswer: correctInterval,
-        acceptedAliases: [correctInterval],
-        options,
-        steps
-      };
-    }
-
-    // --- 3D. RACIONALES (ax + b)/(x - r) <= 0 con restricción de dominio x ≠ r ---
-    function genRationalProblem() {
-      // Numerador raíz numRoot, denominador raíz denRoot (siempre abierta por división entre cero)
-      let numRoot = randInt(-5, 4);
-      let denRoot = randInt(-4, 5);
-      if (denRoot === numRoot) denRoot += 2;
-
-      const isLeq = Math.random() < 0.6;
-      const sym = isLeq ? '≤' : '≥';
-      const closedNum = isLeq; // en <= 0 o >= 0, el numerador se incluye (x = numRoot), el denominador NUNCA (x ≠ denRoot)
-
-      const display = `(x ${fmtSignedConst(-numRoot)}) / (x ${fmtSignedConst(-denRoot)}) ${sym} 0`;
-
-      const r1 = Math.min(numRoot, denRoot);
-      const r2 = Math.max(numRoot, denRoot);
-
-      // Si numRoot < denRoot: r1 es numerador, r2 es denominador (abierto)
-      // Si denRoot < numRoot: r1 es denominador (abierto), r2 es numerador
-      const r1Closed = closedNum && (numRoot === r1);
-      const r2Closed = closedNum && (numRoot === r2);
-
-      const br1 = r1Closed ? ']' : ')';
-      const br2 = r2Closed ? '[' : '(';
-
-      // Para (x - numRoot)/(x - denRoot):
-      // Signo negativo/cero en (r1, r2) cuando sym es '≤'
-      // Signo positivo/cero en (-inf, r1) U (r2, inf) cuando sym es '≥'
-      const correctInterval = isLeq
-        ? `${r2Closed ? '[' : '('}${fmtNum(r1)}, ${fmtNum(r2)}${r1Closed ? ']' : ')'}`
-        : `(−∞, ${fmtNum(r1)}${br1} ∪ ${fmtNum(r2) ? `${br2}${fmtNum(r2)}, ∞)` : ''}`;
-
-      // Construcción precisa según quién es numerador y quién denominador
-      let exactAns;
-      if (isLeq) {
-        exactAns = `${numRoot < denRoot ? (r1Closed ? '[' : '(') : '('}${fmtNum(r1)}, ${fmtNum(r2)}${numRoot > denRoot ? (r2Closed ? ']' : ')') : ')'}`;
-      } else {
-        const leftEnd = numRoot === r1 && closedNum ? ']' : ')';
-        const rightStart = numRoot === r2 && closedNum ? '[' : '(';
-        exactAns = `(−∞, ${fmtNum(r1)}${leftEnd} ∪ ${rightStart}${fmtNum(r2)}, ∞)`;
-      }
-
-      // Distractor clásico universitario: incluir también la raíz del denominador (olvidar x ≠ denRoot)
-      const wrongClosedBoth = isLeq
-        ? `[${fmtNum(r1)}, ${fmtNum(r2)}]`
-        : `(−∞, ${fmtNum(r1)}] ∪ [${fmtNum(r2)}, ∞)`;
-
-      const wrongOppositeZone = !isLeq
-        ? `(${fmtNum(r1)}, ${fmtNum(r2)})`
-        : `(−∞, ${fmtNum(r1)}) ∪ (${fmtNum(r2)}, ∞)`;
-
-      const wrongSwapped = isLeq
-        ? `(${fmtNum(-r2)}, ${fmtNum(-r1)})`
-        : `(−∞, ${fmtNum(-r2)}) ∪ (${fmtNum(-r1)}, ∞)`;
-
-      const options = buildFourOptions(exactAns, [wrongClosedBoth, wrongOppositeZone, wrongSwapped]);
-
-      const steps = [
-        {
-          title: 'Identificar puntos críticos y restricción del dominio',
-          desc: `El numerador se anula en x = ${numRoot}. El denominador se anula en x = ${denRoot}, por lo que x ≠ ${denRoot} SIEMPRE será abierto.`,
-          code: `Raíz numerador: x = ${numRoot}   |   Restricción: x ≠ ${denRoot}`
-        },
-        {
-          title: 'Evaluar signos en los intervalos definidos por los puntos críticos',
-          desc: `Dividimos ℝ en (−∞, ${r1}), (${r1}, ${r2}) y (${r2}, ∞) y determinamos el signo del cociente.`,
-          code: isLeq ? `Seleccionamos donde el cociente es negativo o cero (${sym} 0)` : `Seleccionamos donde el cociente es positivo o cero (${sym} 0)`
-        },
-        {
-          title: 'Aplicar reglas de inclusión en los extremos',
-          desc: `x = ${denRoot} queda abierto por división entre cero; x = ${numRoot} queda ${closedNum ? 'cerrado' : 'abierto'}.`,
-          code: exactAns
-        }
-      ];
-
-      return {
-        topicLabel: 'Inecuación Racional',
-        display,
-        correctAnswer: exactAns,
-        acceptedAliases: [exactAns],
-        options,
-        steps
-      };
-    }
-
-    function buildFourOptions(correct, distractors) {
-      const unique = [];
-      const seen = new Set([correct]);
-      for (const d of distractors) {
-        if (d && !seen.has(d)) {
-          seen.add(d);
-          unique.push(d);
-        }
-      }
-      const fallbacks = ['(−∞, ∞)', 'Ø', '(−2, 6)', '[0, 5]'];
-      let i = 0;
-      while (unique.length < 3 && i < fallbacks.length) {
-        if (!seen.has(fallbacks[i])) {
-          seen.add(fallbacks[i]);
-          unique.push(fallbacks[i]);
-        }
-        i++;
-      }
-      return [
-        { label: correct, isCorrect: true },
-        ...unique.slice(0, 3).map(label => ({ label, isCorrect: false }))
-      ].sort(() => Math.random() - 0.5);
-    }
-
-    /**
-     * =========================================================================
-     * 4. RENDERIZADO DEL PROBLEMA, OPCIÓN MÚLTIPLE Y TECLADO TÁCTIL
-     * =========================================================================
-     */
-    const DIFF_LABELS = {
-      basic: 'Básico Univ.',
-      intermediate: 'Intermedio',
-      challenge: '🔥 Desafío'
-    };
-
-    const GAUSS_TIPS = {
-      idle: [
-        'Revisa si el coeficiente de x es negativo antes de despejar.',
-        'Recuerda: paréntesis ( ) indica extremo abierto; corchete [ ] indica cerrado.',
-        'En inecuaciones racionales, el valor que anula el denominador nunca se incluye.',
-        '¡Compite limpio! Cada racha suma puntos extra en la tabla.'
-      ],
-      happy: [
-        '¡Excelente rigor algebraico! Puntaje sumado a la tabla.',
-        '¡Muy bien! Intervalo y fronteras correctamente determinados.',
-        '¡Gran jugada! Así se resuelven inecuaciones en cálculo.'
-      ],
-      sad: [
-        '¡No pasa nada! Revisa el desglose paso a paso para afianzar el método.',
-        'Observa bien si hubo cambio de signo o inclusión/exclusión de extremos.'
+  </div>
+  <div id="gLobby" hidden></div>
+  <div id="gPlay" hidden></div>
+  <div id="gEnd" hidden></div>
+</section>
+
+<!-- ================= RANKING ================= -->
+<section class="view" id="v-ranking">
+  <span class="tag">Competencia</span>
+  <h2>Ranking</h2>
+  <div class="row" style="margin-bottom:12px">
+    <button class="pick on" data-rk="carrera">Carrera de Intervalos</button>
+    <button class="pick" data-rk="signos">Desafío de Signos</button>
+    <button class="pick" data-rk="practica">Práctica</button>
+  </div>
+  <div class="card"><table class="board" id="rkTable"></table><p class="muted" id="rkNote" style="margin:10px 0 0;font-size:13px"></p></div>
+</section>
+</main>
+
+<footer>InecuaciónLab U · OVA de la Electiva Objetos Virtuales de Aprendizaje, Universidad de Nariño. El progreso y el ranking local se guardan en este navegador.</footer>
+
+<div class="math-float" aria-live="polite"><div id="floatMath"></div><div class="bubble" id="floatBubble"></div></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<div class="modal" id="namesModal" role="dialog" aria-modal="true" aria-labelledby="nmTitle">
+  <form class="card" id="namesForm" autocomplete="off">
+    <h3 id="nmTitle">Jugadores por turnos</h3>
+    <p class="muted">Escribe de 2 a 8 nombres. Todos responden las mismas preguntas, uno después del otro, en este dispositivo.</p>
+    <div id="namesList"></div>
+    <div class="row"><button type="button" class="btn ghost" id="addName">+ Jugador</button><span class="spacer"></span><button type="button" class="btn ghost" id="nmCancel">Cancelar</button><button class="btn pri" type="submit">Jugar</button></div>
+  </form>
+</div>
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURACIÓN DEL SERVIDOR (opcional)
+   - supabaseUrl / supabaseAnonKey: activan las salas en línea (hasta 8).
+     La "anon key" de Supabase es pública por diseño; NO es la clave de Gemini.
+   - evalUrl: función del servidor que llama a Gemini. La clave de Gemini
+     vive SOLO en el servidor (secreto GEMINI_API_KEY), nunca aquí.
+   Si se dejan vacíos, la OVA funciona sin conexión: juego individual,
+   por turnos en el mismo dispositivo y evaluación con rúbrica local.
+   ===================================================================== */
+const CONFIG = {
+  supabaseUrl: '',
+  supabaseAnonKey: '',
+  evalUrl: ''            // p. ej. https://xxxx.supabase.co/functions/v1/evaluar-justificacion
+};
+
+/* ---------- utilidades ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) e.append(k.nodeType ? k : document.createTextNode(k));
+  return e;
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ri = (rng, a, b) => a + Math.floor(rng() * (b - a + 1));
+const pickR = (rng, arr) => arr[Math.floor(rng() * arr.length)];
+const shuffle = (rng, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const nz = (rng, a, b) => { let v; do v = ri(rng, a, b); while (v === 0); return v; };
+const nota1 = x => Math.max(0, Math.min(5, Math.round(x * 10) / 10));
+const fmtNota = x => nota1(x).toFixed(1).replace('.', ',');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* números y expresiones */
+function fmt(n) {
+  if (n === Infinity) return '∞';
+  if (n === -Infinity) return '−∞';
+  if (Number.isInteger(n)) return n < 0 ? '−' + Math.abs(n) : String(n);
+  // fracciones sencillas
+  for (let d = 2; d <= 12; d++) { const k = n * d; if (Math.abs(k - Math.round(k)) < 1e-9) { const num = Math.round(k); return (num < 0 ? '−' : '') + Math.abs(num) + '/' + d; } }
+  return String(Math.round(n * 100) / 100).replace('-', '−');
+}
+const REL = { '<': '<', '>': '>', '<=': '≤', '>=': '≥' };
+const FLIP = { '<': '>', '>': '<', '<=': '>=', '>=': '<=' };
+const strict = r => r === '<' || r === '>';
+function lin(a, b, v = 'x') { // a·x + b
+  let s = a === 0 ? '' : a === 1 ? v : a === -1 ? '−' + v : fmt(a) + v;
+  if (b !== 0) s += s ? (b > 0 ? ' + ' + fmt(b) : ' − ' + fmt(-b)) : fmt(b);
+  return s || '0';
+}
+const fac = r => r === 0 ? 'x' : r > 0 ? `(x − ${r})` : `(x + ${-r})`;   // (x − r)
+const facP = r => r === 0 ? 'x' : r > 0 ? `x − ${r}` : `x + ${-r}`;
+function quad(b, c) { // x² + bx + c
+  let s = 'x²';
+  if (b) s += b > 0 ? ` + ${b === 1 ? '' : b}x` : ` − ${b === -1 ? '' : -b}x`;
+  if (c) s += c > 0 ? ` + ${c}` : ` − ${-c}`;
+  return s;
+}
+
+/* ---------- sonido sintetizado (Web Audio) ---------- */
+const Snd = {
+  ctx: null, on: localStorage.getItem('ilab_mute') !== '1',
+  init() { if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } } if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
+  tone(f, dur, type = 'sine', vol = .14, when = 0, f2 = null) {
+    if (!this.on) return; this.init(); const c = this.ctx; if (!c) return;
+    const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur + .02);
+  },
+  click() { this.tone(620, .05, 'square', .04); },
+  key() { this.tone(880, .035, 'triangle', .05); },
+  ok() { [660, 880, 1320].forEach((f, i) => this.tone(f, .14, 'triangle', .13, i * .07)); },
+  bad() { this.tone(240, .28, 'sawtooth', .07, 0, 120); this.tone(180, .3, 'square', .04, .05, 90); },
+  tick() { this.tone(1200, .03, 'sine', .035); },
+  level() { [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, .18, 'triangle', .12, i * .09)); },
+  win() { [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, i % 2 ? 'triangle' : 'square', .08, i * .12)); },
+  join() { this.tone(440, .1, 'sine', .1); this.tone(660, .12, 'sine', .1, .1); }
+};
+
+/* ---------- mascota Math (SVG animado) ---------- */
+function mascotSVG(cls = '') {
+  return `<svg class="mascot ${cls}" viewBox="0 0 120 130" role="img" aria-label="Math, la mascota">
+  <ellipse cx="60" cy="125" rx="30" ry="4" fill="#0F172A" opacity=".12"/>
+  <g class="body">
+    <g class="stars" fill="#F59E0B"><path d="M14 20l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z"/><path d="M104 14l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z"/></g>
+    <line x1="60" y1="24" x2="60" y2="12" stroke="#3730A3" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="60" cy="9" r="8" fill="#F59E0B" stroke="#B45309" stroke-width="1.5"/>
+    <text x="60" y="13" font-size="11" text-anchor="middle" fill="#fff" font-weight="800" font-family="sans-serif">≤</text>
+    <path d="M26 74 q-16 6 -11 22" stroke="#4338CA" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <g class="arm-r"><path d="M94 74 q16 -4 16 -20" stroke="#4338CA" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+    <ellipse cx="45" cy="117" rx="11" ry="6" fill="#3730A3"/><ellipse cx="75" cy="117" rx="11" ry="6" fill="#3730A3"/>
+    <rect x="22" y="22" width="76" height="94" rx="36" fill="#6366F1" stroke="#3730A3" stroke-width="2.5"/>
+    <rect x="35" y="78" width="50" height="30" rx="15" fill="#EEF2FF"/>
+    <text x="60" y="100" text-anchor="middle" font-size="21" font-weight="800" fill="#4F46E5" font-family="sans-serif">∞</text>
+    <circle cx="45" cy="52" r="12" fill="#fff" stroke="#0F172A" stroke-width="2.5"/>
+    <circle cx="75" cy="52" r="12" fill="#fff" stroke="#0F172A" stroke-width="2.5"/>
+    <line x1="57" y1="52" x2="63" y2="52" stroke="#0F172A" stroke-width="2.5"/>
+    <circle class="eye" cx="46" cy="53" r="5" fill="#0F172A"/><circle class="eye" cx="76" cy="53" r="5" fill="#0F172A"/>
+    <circle cx="48" cy="51" r="1.6" fill="#fff"/><circle cx="78" cy="51" r="1.6" fill="#fff"/>
+    <circle cx="34" cy="67" r="4" fill="#F9A8D4" opacity=".8"/><circle cx="86" cy="67" r="4" fill="#F9A8D4" opacity=".8"/>
+    <path class="mouth-n" d="M52 69 q8 5 16 0" stroke="#0F172A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path class="mouth-happy" d="M49 66 q11 13 22 0 z" fill="#0F172A"/>
+    <path class="mouth-sad" d="M52 72 q8 -6 16 0" stroke="#0F172A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <ellipse class="mouth-o" cx="60" cy="70" rx="4" ry="5" fill="#0F172A"/>
+    <path class="tear" d="M38 62 q-3 5 0 7 q3 -2 0 -7z" fill="#38BDF8"/>
+  </g></svg>`;
+}
+const MathBot = {
+  timer: null,
+  say(text, mood = '', ms = 4200) {
+    const m = $('#floatMath svg'), b = $('#floatBubble');
+    if (!m) return;
+    m.setAttribute('class', 'mascot sm ' + mood);
+    b.innerHTML = text; b.classList.add('show');
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => { b.classList.remove('show'); m.setAttribute('class', 'mascot sm'); }, ms);
+  }
+};
+const PRAISE = ['¡Excelente!', '¡Muy bien!', '¡Correcto!', '¡Así se hace!', '¡Impecable!', '¡Vas muy bien!'];
+const CHEER = ['Casi, revisa con calma.', 'No pasa nada, inténtalo otra vez.', 'Mira la pista y vuelve a intentarlo.', 'Equivocarse también es aprender.'];
+
+/* ---------- conjuntos solución (intervalos) ---------- */
+// intervalo: {a, b, ca, cb}  (ca/cb = extremo cerrado)
+const I = (a, b, ca = false, cb = false) => ({ a, b, ca: a === -Infinity ? false : ca, cb: b === Infinity ? false : cb });
+function normSet(set) {
+  const s = set.filter(i => i.a < i.b || (i.a === i.b && i.ca && i.cb)).map(i => ({ ...i })).sort((p, q) => p.a - q.a || (q.ca - p.ca));
+  const out = [];
+  for (const i of s) {
+    const l = out[out.length - 1];
+    if (l && (i.a < l.b || (i.a === l.b && (l.cb || i.ca)))) {
+      if (i.b > l.b) { l.b = i.b; l.cb = i.cb; } else if (i.b === l.b) l.cb = l.cb || i.cb;
+    } else out.push(i);
+  }
+  return out;
+}
+function fmtSet(set) {
+  const s = normSet(set);
+  if (!s.length) return '∅';
+  if (s.length === 1 && s[0].a === -Infinity && s[0].b === Infinity) return '(−∞, ∞)';
+  return s.map(i => (i.a === i.b ? `{${fmt(i.a)}}` : `${i.ca ? '[' : '('}${fmt(i.a)}, ${fmt(i.b)}${i.cb ? ']' : ')'}`)).join(' ∪ ');
+}
+function sameSet(A, B) {
+  const a = normSet(A), b = normSet(B);
+  if (a.length !== b.length) return false;
+  const eq = (u, v) => u === v || Math.abs(u - v) < 1e-9;
+  return a.every((x, k) => { const y = b[k]; return eq(x.a, y.a) && eq(x.b, y.b) && x.ca === y.ca && x.cb === y.cb; });
+}
+function complement(set) {
+  const s = normSet(set), out = []; let cur = -Infinity, cc = false;
+  for (const i of s) { if (i.a > cur || (i.a === cur && cc && !i.ca && isFinite(cur))) out.push(I(cur, i.a, cc, !i.ca)); cur = i.b; cc = !i.cb; }
+  if (cur < Infinity) out.push(I(cur, Infinity, cc, false));
+  return normSet(out);
+}
+const toggleEnds = set => set.map(i => I(i.a, i.b, !i.ca, !i.cb));
+const negSet = set => set.map(i => I(-i.b, -i.a, i.cb, i.ca));
+function distractors(sol, rng, extra = []) {
+  const target = fmtSet(sol), seen = new Set([target]), out = [];
+  for (const c of [toggleEnds(sol), complement(sol), negSet(sol), ...extra, toggleEnds(complement(sol)), negSet(complement(sol)), negSet(toggleEnds(sol))]) {
+    const f = fmtSet(c); if (!seen.has(f) && f !== '∅') { seen.add(f); out.push(f); }
+    if (out.length === 3) break;
+  }
+  return shuffle(rng, [target, ...out]);
+}
+/* lector de la respuesta escrita por el estudiante */
+function parseSet(txt) {
+  let s = String(txt).trim().replace(/\s+/g, '').replace(/[−–—]/g, '-').replace(/\+?inf(inito)?|\+?∞/gi, '∞').replace(/-∞/g, '#').replace(/∞/g, '@')
+    .replace(/[Uu∪]/g, '|').replace(/;/g, ',');
+  if (!s) return { err: 'Escribe tu respuesta.' };
+  if (/^(ℝ|R|\(#,@\))$/i.test(s)) return { set: [I(-Infinity, Infinity)] };
+  if (/^(∅|\{\}|vacio|vacío|ø)$/i.test(s)) return { set: [] };
+  const parts = s.split('|'), set = [];
+  for (const p of parts) {
+    const m = p.match(/^([\(\[\]])([^,]+),([^,]+)([\)\]\[])$/);
+    if (!m) return { err: `No entiendo «${p.replace(/#/g, '−∞').replace(/@/g, '∞')}». Usa la forma (a, b] y separa con ∪.` };
+    const val = t => t === '#' ? -Infinity : t === '@' ? Infinity : /^-?\d+(\.\d+)?(\/\d+)?$/.test(t) ? (t.includes('/') ? t.split('/').reduce((x, y) => +x / +y) : +t) : NaN;
+    const a = val(m[2]), b = val(m[3]);
+    if (Number.isNaN(a) || Number.isNaN(b)) return { err: 'Revisa los números de los extremos.' };
+    if (a > b) return { err: 'En un intervalo el extremo izquierdo debe ser menor que el derecho.' };
+    const ca = m[1] === '[', cb = m[4] === ']';
+    if ((a === -Infinity && ca) || (b === Infinity && cb)) return { set: null, infClosed: true };
+    set.push(I(a, b, ca, cb));
+  }
+  return { set };
+}
+
+/* ---------- recta real ---------- */
+function drawNL(svg, set, opt = {}) {
+  const W = 600, H = opt.h || 90, Y = 44;
+  const pts = []; normSet(set).forEach(i => { if (isFinite(i.a)) pts.push(i.a); if (isFinite(i.b)) pts.push(i.b); });
+  (opt.marks || []).forEach(m => pts.push(m.x)); if (opt.cursor != null) pts.push(opt.cursor);
+  let lo = opt.min ?? Math.floor(Math.min(...pts, 0) - 2), hi = opt.max ?? Math.ceil(Math.max(...pts, 0) + 2);
+  if (hi - lo < 6) { lo -= 2; hi += 2; }
+  const X = v => 30 + (Math.max(lo - .6, Math.min(hi + .6, v)) - lo) / (hi - lo) * (W - 60);
+  let g = `<defs><marker id="ar${svg.id}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>`;
+  g += `<line x1="8" y1="${Y}" x2="${W - 8}" y2="${Y}" stroke="#475569" stroke-width="2" marker-end="url(#ar${svg.id})" marker-start="url(#ar${svg.id})"/>`;
+  const step = hi - lo > 16 ? 2 : 1;
+  for (let v = Math.ceil(lo); v <= hi; v++) { g += `<line x1="${X(v)}" y1="${Y - 5}" x2="${X(v)}" y2="${Y + 5}" stroke="#94A3B8"/>`; if (v % step === 0) g += `<text x="${X(v)}" y="${Y + 24}" text-anchor="middle">${fmt(v)}</text>`; }
+  const col = opt.color || '#4F46E5';
+  for (const i of normSet(set)) {
+    const x1 = i.a === -Infinity ? 12 : X(i.a), x2 = i.b === Infinity ? W - 12 : X(i.b);
+    g += `<line x1="${x1}" y1="${Y}" x2="${x2}" y2="${Y}" stroke="${col}" stroke-width="7" stroke-linecap="round" opacity=".85"/>`;
+    if (isFinite(i.a)) g += `<circle cx="${X(i.a)}" cy="${Y}" r="7" fill="${i.ca ? col : '#fff'}" stroke="${col}" stroke-width="3"/>`;
+    if (isFinite(i.b)) g += `<circle cx="${X(i.b)}" cy="${Y}" r="7" fill="${i.cb ? col : '#fff'}" stroke="${col}" stroke-width="3"/>`;
+  }
+  (opt.marks || []).forEach(m => { g += `<circle cx="${X(m.x)}" cy="${Y}" r="7" fill="${m.fill || '#fff'}" stroke="${m.color || '#E11D48'}" stroke-width="3"/>`; if (m.label) g += `<text x="${X(m.x)}" y="${Y - 14}" text-anchor="middle" style="fill:${m.color || '#E11D48'};font-weight:700">${m.label}</text>`; });
+  if (opt.cursor != null) g += `<path d="M${X(opt.cursor)} ${Y - 9} l-7 -12 h14 z" fill="#D97706"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
+}
+
+/* =====================================================================
+   GENERADORES DE INECUACIONES (con pasos, pistas y retroalimentación)
+   ===================================================================== */
+function mc(rng, o) { // o: {title, prompt, ok, bad:[{t,fb}], why, hints}
+  const seen = new Set([o.ok]), bad = [];
+  for (const b of o.bad) if (!seen.has(b.t)) { seen.add(b.t); bad.push(b); }
+  const options = shuffle(rng, [{ t: o.ok, ok: true }, ...bad.slice(0, 3)]);
+  return { type: 'mc', title: o.title, prompt: o.prompt, options, answer: o.ok, why: o.why, hints: o.hints || [] };
+}
+const ray = (rel, r) => rel === '<' ? [I(-Infinity, r)] : rel === '<=' ? [I(-Infinity, r, false, true)] : rel === '>' ? [I(r, Infinity)] : [I(r, Infinity, true)];
+const RELS = ['<', '>', '<=', '>='];
+const endHint = rel => strict(rel) ? `El símbolo ${REL[rel]} es estricto: los extremos finitos van con paréntesis.` : `El símbolo ${REL[rel]} incluye la igualdad: los extremos donde la expresión vale 0 van con corchete.`;
+
+function intervalsOf(points) { const p = [-Infinity, ...points, Infinity]; return p.slice(0, -1).map((a, k) => [a, p[k + 1]]); }
+function testValue(a, b) { if (a === -Infinity) return b - 1; if (b === Infinity) return a + 1; return (a + b) / 2; }
+function signTable(points, rows) { // rows: [{label, root}] ; devuelve signos por fila y total
+  const ivs = intervalsOf(points);
+  const rowSigns = rows.map(r => ivs.map(([a, b]) => (testValue(a, b) > r.root ? 1 : -1) * (r.k || 1)));
+  const total = ivs.map((_, i) => rowSigns.reduce((p, s) => p * s[i], 1));
+  return { ivs, rowSigns, total };
+}
+function solveSigns(points, total, rel, poles = []) {
+  const ivs = intervalsOf(points), want = rel === '<' || rel === '<=' ? -1 : 1, set = [];
+  ivs.forEach(([a, b], i) => {
+    if (total[i] !== want) return;
+    const inc = x => !strict(rel) && isFinite(x) && !poles.includes(x);
+    set.push(I(a, b, inc(a), inc(b)));
+  });
+  if (!strict(rel)) points.filter(p => !poles.includes(p)).forEach(p => set.push(I(p, p, true, true)));
+  return normSet(set);
+}
+const ivLabel = ([a, b]) => `(${fmt(a)}, ${fmt(b)})`;
+
+const GEN = {
+  lin(rng) {
+    const a = ri(rng, 2, 6), r = ri(rng, -6, 8), b = nz(rng, -9, 9), rel = pickR(rng, RELS), c = a * r + b, R = REL[rel], F = REL[FLIP[rel]];
+    const op = b > 0 ? `resta ${b}` : `suma ${-b}`;
+    return {
+      kind: 'lin', name: 'Lineal', text: `${lin(a, b)} ${R} ${fmt(c)}`, rel, sol: ray(rel, r),
+      steps: [
+        mc(rng, { title: 'Aislar el término con x', prompt: `Para eliminar la constante ${b > 0 ? '+' : '−'}${Math.abs(b)}, ${op} en ambos lados. ¿Qué obtienes?`, ok: `${a}x ${R} ${fmt(c - b)}`,
+          bad: [{ t: `${a}x ${R} ${fmt(c + b)}`, fb: `Para eliminar ${b > 0 ? '+' : '−'}${Math.abs(b)} se aplica la operación contraria: ${op}.` }, { t: `${a}x ${F} ${fmt(c - b)}`, fb: 'Sumar o restar en ambos lados NO cambia el sentido de la desigualdad.' }, { t: `x ${R} ${fmt(c - b)}`, fb: 'En este paso solo eliminas la constante; el coeficiente de x sigue ahí.' }],
+          why: 'Sumar o restar la misma cantidad en ambos lados conserva la desigualdad.', hints: ['¿Qué operación deshace la constante que acompaña a x?', `Calcula ${fmt(c)} ${b > 0 ? '−' : '+'} ${Math.abs(b)}.`] }),
+        mc(rng, { title: 'Despejar x', prompt: `Divide ambos lados entre ${a} (número positivo). ¿Qué obtienes?`, ok: `x ${R} ${fmt(r)}`,
+          bad: [{ t: `x ${F} ${fmt(r)}`, fb: 'Dividir entre un número POSITIVO no invierte el sentido.' }, { t: `x ${R} ${fmt(c - b - a)}`, fb: 'Para quitar un coeficiente que multiplica se divide, no se resta.' }, { t: `x ${R} ${fmt((c - b) * a)}`, fb: 'Multiplicaste; debías dividir.' }, { t: `x ${F} ${fmt(-r)}`, fb: 'Revisa el signo del resultado y el sentido.' }],
+          why: 'Dividir entre un número positivo conserva el sentido de la desigualdad.', hints: [`¿Cuánto es ${fmt(c - b)} ÷ ${a}?`, 'El divisor es positivo: el símbolo se queda igual.'] }),
+        { type: 'final', sol: ray(rel, r), options: distractors(ray(rel, r), rng), why: `x ${R} ${fmt(r)} incluye ${strict(rel) ? 'todos los valores sin llegar a' : 'todos los valores hasta'} ${fmt(r)}${strict(rel) ? '' : ' (incluido)'}.`, hints: [endHint(rel), `Si x ${R} ${fmt(r)}, la solución va ${rel[0] === '<' ? 'hacia −∞' : 'hacia ∞'}.`] }
       ]
     };
-
-    function setGaussMood(mood, customMsg = null) {
-      const svg = document.getElementById('gauss-svg');
-      const eyesNorm = document.getElementById('gauss-eyes-normal');
-      const eyesHappy = document.getElementById('gauss-eyes-happy');
-      const eyesSad = document.getElementById('gauss-eyes-sad');
-      const badge = document.getElementById('mascot-status-badge');
-      const msg = document.getElementById('gauss-message');
-
-      svg.classList.remove('gauss-idle', 'gauss-celebrate', 'gauss-sad');
-      eyesNorm.classList.add('hidden');
-      eyesHappy.classList.add('hidden');
-      eyesSad.classList.add('hidden');
-
-      if (mood === 'happy') {
-        svg.classList.add('gauss-celebrate');
-        eyesHappy.classList.remove('hidden');
-        badge.textContent = '¡Aprobado!';
-        badge.className = 'text-xs font-extrabold text-lab-teal';
-        msg.textContent = customMsg || pick(GAUSS_TIPS.happy);
-      } else if (mood === 'sad') {
-        svg.classList.add('gauss-sad');
-        eyesSad.classList.remove('hidden');
-        badge.textContent = 'Revisando';
-        badge.className = 'text-xs font-extrabold text-lab-rose';
-        msg.textContent = customMsg || pick(GAUSS_TIPS.sad);
-      } else {
-        svg.classList.add('gauss-idle');
-        eyesNorm.classList.remove('hidden');
-        badge.textContent = 'En guardia';
-        badge.className = 'text-xs font-extrabold text-lab-indigo';
-        msg.textContent = customMsg || pick(GAUSS_TIPS.idle);
-      }
-    }
-
-    function interactWithMascot() {
-      AudioFX.hoot();
-      setGaussMood('happy', '¡Hola! Haz clic en "Ver Pasos" cuando quieras analizar el procedimiento completo.');
-      setTimeout(() => {
-        if (!appState.answered) setGaussMood('idle');
-      }, 2200);
-    }
-
-    function renderProblemUI() {
-      const p = appState.currentProblem;
-      if (!p) return;
-
-      appState.answered = false;
-      appState.keypadBuffer = '';
-
-      document.getElementById('problem-topic-badge').textContent = p.topicLabel;
-      document.getElementById('problem-diff-badge').textContent = DIFF_LABELS[appState.difficulty];
-      document.getElementById('problem-num').textContent = appState.questionCount;
-      document.getElementById('inequality-display').textContent = p.display;
-
-      document.getElementById('feedback-box').classList.add('hidden');
-      document.getElementById('steps-card').classList.add('hidden');
-      document.getElementById('btn-submit-keypad').disabled = false;
-
-      updateActivePlayerHeader();
-      renderChoiceCards();
-      updateKeypadBufferUI();
-      toggleAnswerModeView();
-    }
-
-    function renderChoiceCards() {
-      const panel = document.getElementById('choice-mode-panel');
-      const p = appState.currentProblem;
-      const letters = ['A', 'B', 'C', 'D'];
-
-      panel.innerHTML = p.options.map((opt, idx) => `
-        <button type="button" data-idx="${idx}" onclick="selectChoiceOption(${idx})" class="choice-btn tactile-btn bg-white hover:bg-indigo-50/60 p-4 rounded-2xl flex items-center gap-3 text-left">
-          <span class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-300 font-mono font-bold text-xs flex items-center justify-center shrink-0 text-slate-700">
-            ${letters[idx]}
-          </span>
-          <span class="math-expr font-bold text-base sm:text-lg text-slate-900 break-words">
-            ${escapeHTML(opt.label)}
-          </span>
-        </button>
-      `).join('');
-    }
-
-    function toggleAnswerModeView() {
-      const choicePanel = document.getElementById('choice-mode-panel');
-      const keypadPanel = document.getElementById('keypad-mode-panel');
-      if (appState.answerMode === 'choice') {
-        choicePanel.classList.remove('hidden');
-        keypadPanel.classList.add('hidden');
-      } else {
-        choicePanel.classList.add('hidden');
-        keypadPanel.classList.remove('hidden');
-      }
-    }
-
-    // --- Teclado Táctil ---
-    function insertToken(tok) {
-      if (appState.answered) return;
-      AudioFX.key();
-      appState.keypadBuffer += tok;
-      updateKeypadBufferUI();
-    }
-
-    function backspaceKeypad() {
-      if (appState.answered) return;
-      AudioFX.click();
-      appState.keypadBuffer = appState.keypadBuffer.slice(0, -1);
-      updateKeypadBufferUI();
-    }
-
-    function clearKeypadBuffer() {
-      if (appState.answered) return;
-      AudioFX.click();
-      appState.keypadBuffer = '';
-      updateKeypadBufferUI();
-    }
-
-    function updateKeypadBufferUI() {
-      const textEl = document.getElementById('keypad-buffer-text');
-      const phEl = document.getElementById('keypad-placeholder');
-      textEl.textContent = appState.keypadBuffer;
-      phEl.classList.toggle('hidden', appState.keypadBuffer.length > 0);
-    }
-
-    function submitKeypadSolution() {
-      if (appState.answered) return;
-      const rawInput = appState.keypadBuffer.trim();
-      if (!rawInput) {
-        AudioFX.wrong();
-        setGaussMood('sad', 'Escribe o construye tu intervalo con el teclado táctil antes de validar.');
-        return;
-      }
-
-      const p = appState.currentProblem;
-      const normUser = normalizeMathString(rawInput);
-      const validNorms = [p.correctAnswer, ...(p.acceptedAliases || [])].map(normalizeMathString);
-
-      const isCorrect = validNorms.includes(normUser);
-      appState.answered = true;
-      document.getElementById('btn-submit-keypad').disabled = true;
-      processOutcome(isCorrect, rawInput);
-    }
-
-    function selectChoiceOption(idx) {
-      if (appState.answered) return;
-      appState.answered = true;
-
-      const p = appState.currentProblem;
-      const chosen = p.options[idx];
-      const btns = document.querySelectorAll('.choice-btn');
-
-      btns.forEach((btn, i) => {
-        btn.disabled = true;
-        const opt = p.options[i];
-        btn.classList.remove('bg-white', 'hover:bg-indigo-50/60');
-        if (opt.isCorrect) {
-          btn.classList.add('bg-teal-100', 'border-lab-teal', 'text-slate-900');
-        } else if (i === idx && !opt.isCorrect) {
-          btn.classList.add('bg-rose-100', 'border-lab-rose', 'text-slate-900');
-        } else {
-          btn.classList.add('bg-slate-50', 'opacity-70');
-        }
-      });
-
-      processOutcome(chosen.isCorrect, chosen.label);
-    }
-
-    /**
-     * =========================================================================
-     * 5. PROCESAMIENTO DE PUNTAJE, TURNOS Y RETROALIMENTACIÓN PASO A PASO
-     * =========================================================================
-     */
-    function processOutcome(isCorrect, userAnswerText) {
-      const player = getActivePlayer();
-      const p = appState.currentProblem;
-
-      player.attempts++;
-      const box = document.getElementById('feedback-box');
-      const emoji = document.getElementById('feedback-emoji');
-      const heading = document.getElementById('feedback-heading');
-      const detail = document.getElementById('feedback-detail');
-
-      box.classList.remove('hidden', 'bg-teal-50', 'border-lab-teal', 'bg-rose-50', 'border-lab-rose');
-
-      if (isCorrect) {
-        player.correct++;
-        player.streak++;
-        if (player.streak > player.bestStreak) player.bestStreak = player.streak;
-
-        const diffMult = appState.difficulty === 'challenge' ? 150 : (appState.difficulty === 'intermediate' ? 100 : 75);
-        const streakBonus = Math.min(player.streak - 1, 5) * 20;
-        const gained = diffMult + streakBonus;
-        player.score += gained;
-
-        AudioFX.correct();
-        launchConfetti();
-        setGaussMood('happy', `¡Bravo, ${player.name}! +${gained} pts para tu marcador.`);
-
-        box.classList.add('bg-teal-50', 'border-lab-teal');
-        emoji.textContent = '🎉';
-        heading.textContent = `¡Correcto, ${player.name}! (+${gained} pts)`;
-        detail.innerHTML = `Solución: <span class="math-expr font-bold text-slate-900">${escapeHTML(p.correctAnswer)}</span> · Racha actual: <span class="font-bold">${player.streak}</span>`;
-      } else {
-        player.streak = 0;
-        AudioFX.wrong();
-        setGaussMood('sad', `¡Ánimo, ${player.name}! Mira cómo se resuelve paso a paso.`);
-
-        box.classList.add('bg-rose-50', 'border-lab-rose');
-        emoji.textContent = '📘';
-        heading.textContent = `Revisión necesaria para ${player.name}`;
-        detail.innerHTML = `Tu respuesta: <span class="math-expr font-bold">${escapeHTML(userAnswerText)}</span> · Correcta: <span class="math-expr font-bold text-slate-900">${escapeHTML(p.correctAnswer)}</span>`;
-
-        openStepsExplanation();
-      }
-
-      updateActivePlayerHeader();
-      renderLeaderboard();
-    }
-
-    function advanceTurnAndQuestion() {
-      AudioFX.turn();
-      appState.questionCount++;
-
-      // En modo competencia con 2 o más jugadores, rotamos automáticamente el turno
-      if (appState.sessionMode === 'competition' && appState.players.length > 1) {
-        appState.activePlayerIndex = (appState.activePlayerIndex + 1) % appState.players.length;
-      }
-
-      setGaussMood('idle');
-      appState.currentProblem = generateInequalityProblem();
-      renderProblemUI();
-    }
-
-    function requestStepHint() {
-      AudioFX.click();
-      openStepsExplanation();
-    }
-
-    function openStepsExplanation() {
-      const p = appState.currentProblem;
-      if (!p) return;
-      const card = document.getElementById('steps-card');
-      const list = document.getElementById('steps-list');
-
-      list.innerHTML = p.steps.map((st, idx) => `
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3 step-anim" style="animation-delay: ${idx * 0.07}s">
-          <span class="w-6 h-6 rounded-full bg-lab-indigo text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-            ${idx + 1}
-          </span>
-          <div class="flex-1 min-w-0">
-            <h4 class="font-display font-bold text-sm text-slate-900">${escapeHTML(st.title)}</h4>
-            <p class="text-xs text-slate-600 font-medium mt-0.5 mb-2">${escapeHTML(st.desc)}</p>
-            <div class="math-expr text-xs sm:text-sm font-bold bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-slate-900 inline-block break-all">
-              ${escapeHTML(st.code)}
-            </div>
-          </div>
-        </div>
-      `).join('');
-
-      card.classList.remove('hidden');
-      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-
-    /**
-     * =========================================================================
-     * 6. SELECTORES DE TEMA, DIFICULTAD, MODO Y CONFETI
-     * =========================================================================
-     */
-    function bindToolbarEvents() {
-      document.querySelectorAll('.topic-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          AudioFX.click();
-          appState.topic = btn.dataset.topic;
-          document.querySelectorAll('.topic-btn').forEach(b => {
-            b.className = 'topic-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm';
-          });
-          btn.className = 'topic-btn tactile-btn bg-lab-indigo text-white px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm';
-          appState.currentProblem = generateInequalityProblem();
-          setGaussMood('idle');
-          renderProblemUI();
-        });
-      });
-
-      document.querySelectorAll('.diff-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          AudioFX.click();
-          appState.difficulty = btn.dataset.diff;
-          document.querySelectorAll('.diff-btn').forEach(b => {
-            b.className = 'diff-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs';
-          });
-          btn.className = 'diff-btn tactile-btn bg-amber-100 text-slate-900 px-3 py-1.5 rounded-xl font-bold text-xs';
-          appState.currentProblem = generateInequalityProblem();
-          setGaussMood('idle');
-          renderProblemUI();
-        });
-      });
-
-      document.querySelectorAll('.mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          AudioFX.click();
-          appState.answerMode = btn.dataset.mode;
-          document.querySelectorAll('.mode-btn').forEach(b => {
-            b.className = 'mode-btn tactile-btn bg-white text-slate-800 px-3 py-1.5 rounded-xl font-bold text-xs';
-          });
-          btn.className = 'mode-btn tactile-btn bg-lab-teal text-white px-3 py-1.5 rounded-xl font-bold text-xs';
-          toggleAnswerModeView();
-        });
-      });
-
-      document.addEventListener('keydown', (e) => {
-        const modalOpen = !document.getElementById('players-modal').classList.contains('hidden');
-        if (modalOpen) {
-          if (e.key === 'Escape') closePlayersModalIfReady();
-          return;
-        }
-        if (appState.answered && e.key === 'Enter') {
-          e.preventDefault();
-          advanceTurnAndQuestion();
-        }
-      });
-    }
-
-    // Confeti sutil en Canvas
-    const cCanvas = document.getElementById('confetti-canvas');
-    const cCtx = cCanvas.getContext('2d');
-    let confettiParticles = [];
-
-    function resizeConfettiCanvas() {
-      cCanvas.width = window.innerWidth;
-      cCanvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeConfettiCanvas);
-    resizeConfettiCanvas();
-
-    function launchConfetti() {
-      const palette = ['#4F46E5', '#0D9488', '#F59E0B', '#E11D48', '#7C3AED'];
-      for (let i = 0; i < 38; i++) {
-        confettiParticles.push({
-          x: window.innerWidth * 0.55 + (Math.random() - 0.5) * 220,
-          y: window.innerHeight * 0.4,
-          vx: (Math.random() - 0.5) * 11,
-          vy: -Math.random() * 9 - 3,
-          w: Math.random() * 7 + 4,
-          h: Math.random() * 5 + 3,
-          color: pick(palette),
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.2,
-          life: 65
-        });
-      }
-      if (confettiParticles.length <= 38) requestAnimationFrame(stepConfetti);
-    }
-
-    function stepConfetti() {
-      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
-      confettiParticles.forEach(pt => {
-        pt.x += pt.vx;
-        pt.y += pt.vy;
-        pt.vy += 0.32;
-        pt.rot += pt.vRot;
-        pt.life--;
-
-        cCtx.save();
-        cCtx.translate(pt.x, pt.y);
-        cCtx.rotate(pt.rot);
-        cCtx.fillStyle = pt.color;
-        cCtx.fillRect(-pt.w / 2, -pt.h / 2, pt.w, pt.h);
-        cCtx.restore();
-      });
-      confettiParticles = confettiParticles.filter(pt => pt.life > 0);
-      if (confettiParticles.length > 0) requestAnimationFrame(stepConfetti);
-    }
-
-    // Arranque
-    window.onload = function () {
-      renderAvatarPicker();
-      bindToolbarEvents();
-      updateSessionModeBadge();
-      appState.currentProblem = generateInequalityProblem();
-      renderProblemUI();
-      renderLeaderboard();
-      // Abrir modal de registro al inicio para que cada estudiante ingrese su nombre
-      document.getElementById('players-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('player-name-input').focus(), 100);
+  },
+  neg(rng) {
+    const k = -ri(rng, 2, 6), a2 = ri(rng, 1, 5), a1 = a2 + k, r = nz(rng, -6, 6), b1 = nz(rng, -9, 9), b2 = k * r + b1, rel = pickR(rng, RELS), R = REL[rel], F = REL[FLIP[rel]];
+    const left = lin(a1, b1), right = lin(a2, b2);
+    return {
+      kind: 'neg', name: 'Lineal con coeficiente negativo', text: `${left} ${R} ${right}`, rel, sol: ray(FLIP[rel], r),
+      steps: [
+        mc(rng, { title: 'Agrupar términos', prompt: 'Lleva los términos con x a la izquierda y las constantes a la derecha. ¿Qué obtienes?', ok: `${lin(k, 0)} ${R} ${fmt(b2 - b1)}`,
+          bad: [{ t: `${lin(a1 + a2, 0) || '0'} ${R} ${fmt(b2 - b1)}`, fb: `Al pasar ${lin(a2, 0)} al lado izquierdo se resta: ${a1} − ${a2} = ${k}.` }, { t: `${lin(k, 0)} ${R} ${fmt(b2 + b1)}`, fb: 'Al pasar la constante al otro lado cambia de signo.' }, { t: `${lin(k, 0)} ${F} ${fmt(b2 - b1)}`, fb: 'Agrupar términos (sumar o restar) no cambia el sentido.' }],
+          why: 'Restar la misma expresión en ambos lados conserva la desigualdad.', hints: ['Resta en ambos lados el término con x de la derecha y la constante de la izquierda.', `Coeficiente: ${a1} − ${a2}; constante: ${fmt(b2)} − (${fmt(b1)}).`] }),
+        mc(rng, { title: 'Dividir entre un negativo', prompt: `Divide ambos lados entre ${k}. ¡Atención: es negativo! ¿Qué obtienes?`, ok: `x ${F} ${fmt(r)}`,
+          bad: [{ t: `x ${R} ${fmt(r)}`, fb: 'Al multiplicar o dividir entre un número NEGATIVO el sentido de la desigualdad se invierte.' }, { t: `x ${F} ${fmt(-r)}`, fb: `Revisa el signo: ${fmt(b2 - b1)} ÷ (${k}) = ${fmt(r)}.` }, { t: `x ${R} ${fmt(-r)}`, fb: 'Revisa el signo del cociente y el sentido de la desigualdad.' }],
+          why: `Dividir entre ${k} (negativo) invierte el sentido: ${R} pasa a ${F}.`, hints: ['¿Qué le pasa al símbolo cuando divides entre un número negativo?', `${fmt(b2 - b1)} ÷ (${k}) = ${fmt(r)}, y el símbolo se invierte.`] }),
+        { type: 'final', sol: ray(FLIP[rel], r), options: distractors(ray(FLIP[rel], r), rng, [ray(rel, r)]), why: `Después de invertir el sentido, x ${F} ${fmt(r)}.`, hints: [endHint(rel), 'Usa el símbolo ya invertido del paso anterior.'] }
+      ]
     };
-  </script>
-<script>/* RetroGame: botón para volver al portal */(function(){if(new URLSearchParams(location.search).get("from")!=="portal")return;var a=document.createElement("a");a.href="../";a.textContent="← Portal";a.style.cssText="position:fixed;left:12px;bottom:12px;z-index:99999;background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font:600 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);opacity:.9";document.body.appendChild(a);})();</script>
-</body>
-</html>
+  },
+  dob(rng) {
+    const a = ri(rng, 2, 4), lo = ri(rng, -5, 2), hi = lo + ri(rng, 2, 6), b = nz(rng, -6, 6), m = a * lo + b, n = a * hi + b;
+    const r1 = pickR(rng, ['<', '<=']), r2 = pickR(rng, ['<', '<=']), A = REL[r1], B = REL[r2];
+    const sol = [I(lo, hi, r1 === '<=', r2 === '<=')];
+    const op = b > 0 ? `Resta ${b}` : `Suma ${-b}`;
+    return {
+      kind: 'dob', name: 'Inecuación doble', text: `${fmt(m)} ${A} ${lin(a, b)} ${B} ${fmt(n)}`, rel: r2, sol,
+      steps: [
+        mc(rng, { title: 'Operar los tres miembros', prompt: `${op} en los tres miembros. ¿Qué obtienes?`, ok: `${fmt(m - b)} ${A} ${a}x ${B} ${fmt(n - b)}`,
+          bad: [{ t: `${fmt(m)} ${A} ${a}x ${B} ${fmt(n)}`, fb: 'En una inecuación doble debes operar los TRES miembros, no solo el del centro.' }, { t: `${fmt(m + b)} ${A} ${a}x ${B} ${fmt(n + b)}`, fb: 'Aplica la operación contraria a la constante.' }, { t: `${fmt(m - b)} ${REL[FLIP[r1]]} ${a}x ${REL[FLIP[r2]]} ${fmt(n - b)}`, fb: 'Sumar o restar no invierte los símbolos.' }],
+          why: 'Sumar o restar la misma cantidad en los tres miembros conserva ambas desigualdades.', hints: ['Lo que hagas en el centro, hazlo también a la izquierda y a la derecha.', `${fmt(m)} ${b > 0 ? '−' : '+'} ${Math.abs(b)} y ${fmt(n)} ${b > 0 ? '−' : '+'} ${Math.abs(b)}.`] }),
+        mc(rng, { title: 'Despejar x', prompt: `Divide los tres miembros entre ${a}. ¿Qué obtienes?`, ok: `${fmt(lo)} ${A} x ${B} ${fmt(hi)}`,
+          bad: [{ t: `${fmt(lo)} ${REL[FLIP[r1]]} x ${REL[FLIP[r2]]} ${fmt(hi)}`, fb: 'Dividir entre un positivo no cambia los símbolos.' }, { t: `${fmt(m - b)} ${A} x ${B} ${fmt(hi)}`, fb: 'Divide también el miembro izquierdo.' }, { t: `${fmt(lo)} ${A} x ${B} ${fmt(n - b)}`, fb: 'Divide también el miembro derecho.' }],
+          why: 'Dividir entre un positivo en los tres miembros conserva los símbolos.', hints: [`¿Cuánto es ${fmt(m - b)} ÷ ${a} y ${fmt(n - b)} ÷ ${a}?`] }),
+        { type: 'final', sol, options: distractors(sol, rng), why: `Los valores entre ${fmt(lo)} y ${fmt(hi)}; ${r1 === '<=' ? 'incluye' : 'excluye'} ${fmt(lo)} y ${r2 === '<=' ? 'incluye' : 'excluye'} ${fmt(hi)}.`, hints: ['Es un intervalo acotado: (a, b), [a, b], [a, b) o (a, b].', '< usa paréntesis y ≤ usa corchete, en cada extremo por separado.'] }
+      ]
+    };
+  },
+  cuad(rng) {
+    let r1 = ri(rng, -6, 5), r2 = ri(rng, r1 + 1, 7); if (r2 > 7) r2 = r1 + 1;
+    const Bc = -(r1 + r2), C = r1 * r2, rel = pickR(rng, RELS), R = REL[rel], F = REL[FLIP[rel]];
+    const moved = C !== 0 && rng() < .5;
+    const rows = [{ label: facP(r1), root: r1 }, { label: facP(r2), root: r2 }];
+    const st = signTable([r1, r2], rows), sol = solveSigns([r1, r2], st.total, rel);
+    const steps = [];
+    if (moved) steps.push(mc(rng, { title: 'Igualar a cero', prompt: 'Lleva todos los términos al lado izquierdo para comparar con 0. ¿Qué obtienes?', ok: `${quad(Bc, C)} ${R} 0`,
+      bad: [{ t: `${quad(Bc, -C)} ${R} 0`, fb: 'Al pasar un término al otro lado cambia de signo.' }, { t: `${quad(Bc, C)} ${F} 0`, fb: 'Pasar términos sumando o restando no cambia el sentido.' }, { t: `${quad(-Bc, C)} ${R} 0`, fb: 'El término en x se queda en su lado; no cambia de signo.' }],
+      why: 'Comparar con 0 permite analizar el signo de la expresión.', hints: ['Resta en ambos lados el número del lado derecho.'] }));
+    steps.push(mc(rng, { title: 'Factorizar', prompt: `Factoriza ${quad(Bc, C)}.`, ok: `${fac(r1)}${fac(r2)}`,
+      bad: [{ t: `${fac(-r1)}${fac(-r2)}`, fb: 'Revisa los signos: multiplica los factores y compara con el trinomio.' }, { t: `${fac(r1)}${fac(-r2)}`, fb: 'El producto de las raíces debe dar el término independiente y su suma el opuesto del coeficiente de x.' }, { t: `${fac(-r1)}${fac(r2)}`, fb: 'Comprueba multiplicando los dos binomios.' }, { t: `${fac(r1 + 1)}${fac(r2 - 1)}`, fb: 'Comprueba multiplicando los dos binomios.' }],
+      why: `${fac(r1)}${fac(r2)} = ${quad(Bc, C)}.`, hints: [`Busca dos números cuyo producto sea ${fmt(C)} y cuya suma sea ${fmt(-Bc)}.`, `Los números son ${fmt(r1)} y ${fmt(r2)}: los factores son (x − raíz).`] }));
+    steps.push(mc(rng, { title: 'Puntos críticos', prompt: '¿En qué valores la expresión vale 0 (puntos críticos)?', ok: `x = ${fmt(r1)} y x = ${fmt(r2)}`,
+      bad: [{ t: `x = ${fmt(-r2)} y x = ${fmt(-r1)}`, fb: '(x − a) vale 0 cuando x = a, no cuando x = −a.' }, { t: `x = ${fmt(C)}`, fb: 'El término independiente no es un punto crítico; iguala cada factor a 0.' }, { t: `x = ${fmt(-r1)} y x = ${fmt(r2)}`, fb: 'Iguala cada factor a cero y despeja.' }],
+      why: 'Los puntos críticos dividen la recta en intervalos donde el signo no cambia.', hints: ['Iguala cada factor a 0 y despeja x.'] }));
+    steps.push({ type: 'signs', points: [r1, r2], rows, totalLabel: `${fac(r1)}${fac(r2)}`, st, why: 'El signo del producto es + si los dos factores tienen el mismo signo y − si tienen signos distintos.', hints: [`Usa valores de prueba: ${st.ivs.map(iv => 'x = ' + fmt(testValue(...iv))).join(', ')}.`, 'Un factor (x − a) es negativo a la izquierda de a y positivo a la derecha.'] });
+    steps.push({ type: 'final', sol, options: distractors(sol, rng), why: `Busco donde la expresión es ${rel[0] === '<' ? 'negativa' : 'positiva'}${strict(rel) ? '' : ' o cero'}: ${fmtSet(sol)}.`, hints: [`Buscas ${R} 0: elige los intervalos con signo ${rel[0] === '<' ? '−' : '+'}.`, endHint(rel)] });
+    return { kind: 'cuad', name: 'Cuadrática', text: moved ? `${quad(Bc, 0)} ${R} ${fmt(-C)}` : `${quad(Bc, C)} ${R} 0`, rel, sol, points: [r1, r2], steps };
+  },
+  rac(rng) {
+    const a = ri(rng, -6, 6); let b; do b = ri(rng, -6, 6); while (b === a);
+    const rel = pickR(rng, RELS), R = REL[rel];
+    const pts = [a, b].sort((p, q) => p - q), rows = [{ label: facP(a) + '  (num.)', root: a }, { label: facP(b) + '  (den.)', root: b }];
+    const st = signTable(pts, rows), sol = solveSigns(pts, st.total, rel, [b]), wrongPole = solveSigns(pts, st.total, rel, []);
+    return {
+      kind: 'rac', name: 'Racional', text: `(${facP(a)}) / (${facP(b)}) ${R} 0`, rel, sol, points: pts, pole: b,
+      steps: [
+        mc(rng, { title: 'Restricción de dominio', prompt: '¿Qué valor NO puede tomar x?', ok: `x ≠ ${fmt(b)}`,
+          bad: [{ t: `x ≠ ${fmt(a)}`, fb: 'El numerador sí puede valer 0; lo prohibido es que el DENOMINADOR valga 0.' }, { t: `x ≠ ${fmt(-b)}`, fb: `${facP(b)} = 0 cuando x = ${fmt(b)}.` }, { t: 'No hay restricción', fb: 'En una fracción el denominador nunca puede ser 0.' }],
+          why: `Si x = ${fmt(b)} el denominador vale 0 y la expresión no existe.`, hints: ['¿Qué valor anula el denominador?'] }),
+        mc(rng, { title: 'Puntos críticos', prompt: 'Iguala a 0 el numerador y el denominador. ¿Cuáles son los puntos críticos?', ok: `x = ${fmt(a)} (num.) y x = ${fmt(b)} (den.)`,
+          bad: [{ t: `x = ${fmt(b)} (num.) y x = ${fmt(a)} (den.)`, fb: 'Revisa cuál factor está arriba y cuál abajo.' }, { t: `x = ${fmt(-a)} (num.) y x = ${fmt(-b)} (den.)`, fb: '(x − c) vale 0 en x = c.' }, { t: `Solo x = ${fmt(a)}`, fb: 'El cero del denominador también es punto crítico: ahí el signo puede cambiar.' }],
+          why: 'Ambos ceros dividen la recta en intervalos; el del denominador se excluye siempre.', hints: ['Iguala cada factor a 0 por separado.'] }),
+        { type: 'signs', points: pts, rows, totalLabel: `(${facP(a)}) / (${facP(b)})`, st, why: 'El cociente tiene el mismo signo que tendría el producto: + si los signos coinciden, − si son distintos.', hints: [`Usa valores de prueba: ${st.ivs.map(iv => 'x = ' + fmt(testValue(...iv))).join(', ')}.`, 'Un factor (x − c) es negativo a la izquierda de c y positivo a la derecha.'] },
+        { type: 'final', sol, options: distractors(sol, rng, [wrongPole]), why: `${fmtSet(sol)}; x = ${fmt(b)} siempre va con paréntesis porque está fuera del dominio.`, hints: [`El valor ${fmt(b)} anula el denominador: nunca se incluye.`, endHint(rel)] }
+      ]
+    };
+  }
+};
+const LEVELS = [
+  { k: 'lin', t: 'Lineales simples', d: 'ax + b < c. Despejar sin cambiar el sentido.' },
+  { k: 'neg', t: 'Coeficiente negativo', d: 'x en ambos lados; dividir entre negativo invierte el sentido.' },
+  { k: 'dob', t: 'Inecuaciones dobles', d: 'Operar los tres miembros a la vez.' },
+  { k: 'cuad', t: 'Cuadráticas', d: 'Factorizar, puntos críticos y tabla de signos.' },
+  { k: 'rac', t: 'Racionales y dominio', d: 'Restricción del denominador y análisis de signos.' }
+];
+
+/* =====================================================================
+   PREGUNTAS RÁPIDAS (Carrera de Intervalos)
+   ===================================================================== */
+function quickQ(rng, n) {
+  const kinds = ['tipo', 'recta', 'prop', 'lin', 'cuad', 'dom', 'notac', 'perten', 'dob', 'rac'];
+  const order = shuffle(rng, kinds).concat(shuffle(rng, kinds)).slice(0, n);
+  return order.map(k => QQ[k](rng));
+}
+const QQ = {
+  tipo(rng) {
+    const isEq = rng() < .5, a = ri(rng, 2, 7), b = nz(rng, -9, 9), c = ri(rng, -9, 12), r = pickR(rng, RELS);
+    const e = `${lin(a, b)} ${isEq ? '=' : REL[r]} ${c}`;
+    return { q: `¿<b class="math">${e}</b> es una ecuación o una inecuación?`, opts: ['Ecuación', 'Inecuación'], ok: isEq ? 'Ecuación' : 'Inecuación', fb: isEq ? 'Tiene el signo =, así que es una igualdad: ecuación.' : `Tiene ${REL[r]}: es una desigualdad, una inecuación.` };
+  },
+  recta(rng) {
+    const a = ri(rng, -5, 2), b = a + ri(rng, 2, 5), t = ri(rng, 0, 2);
+    const sol = t === 0 ? [I(a, b, rng() < .5, rng() < .5)] : t === 1 ? ray(pickR(rng, RELS), a) : [I(-Infinity, a, false, rng() < .5), I(b, Infinity, rng() < .5)];
+    return { q: '¿Qué intervalo representa la recta?', nl: sol, opts: distractors(sol, rng), ok: fmtSet(sol), fb: 'Punto lleno = corchete; punto vacío = paréntesis; flecha = infinito.' };
+  },
+  prop(rng) {
+    const k = -ri(rng, 2, 6), r = ri(rng, -5, 5), rel = pickR(rng, RELS);
+    const opts = shuffle(rng, [`x ${REL[FLIP[rel]]} ${fmt(r)}`, `x ${REL[rel]} ${fmt(r)}`, `x ${REL[FLIP[rel]]} ${fmt(-r)}`, `x ${REL[rel]} ${fmt(-r)}`].filter((v, i, s) => s.indexOf(v) === i));
+    return { q: `Si <b class="math">${k}x ${REL[rel]} ${fmt(k * r)}</b>, entonces:`, opts, ok: `x ${REL[FLIP[rel]]} ${fmt(r)}`, fb: 'Al dividir entre un negativo el sentido se invierte.' };
+  },
+  lin(rng) { const p = GEN.lin(rng); return { q: `Conjunto solución de <b class="math">${p.text}</b>:`, opts: p.steps.at(-1).options, ok: fmtSet(p.sol), fb: `Solución: ${fmtSet(p.sol)}.` }; },
+  dob(rng) { const p = GEN.dob(rng); return { q: `Conjunto solución de <b class="math">${p.text}</b>:`, opts: p.steps.at(-1).options, ok: fmtSet(p.sol), fb: `Solución: ${fmtSet(p.sol)}.` }; },
+  cuad(rng) {
+    const r1 = ri(rng, -5, 3), r2 = r1 + ri(rng, 1, 5), rel = pickR(rng, RELS);
+    const st = signTable([r1, r2], [{ root: r1 }, { root: r2 }]), sol = solveSigns([r1, r2], st.total, rel);
+    return { q: `Conjunto solución de <b class="math">${fac(r1)}${fac(r2)} ${REL[rel]} 0</b>:`, opts: distractors(sol, rng), ok: fmtSet(sol), fb: `Signos: + | − | +. Solución: ${fmtSet(sol)}.` };
+  },
+  rac(rng) { const p = GEN.rac(rng); return { q: `Conjunto solución de <b class="math">${p.text}</b>:`, opts: p.steps.at(-1).options, ok: fmtSet(p.sol), fb: `Solución: ${fmtSet(p.sol)}. El cero del denominador va con paréntesis.` }; },
+  dom(rng) {
+    const a = ri(rng, -6, 6); let b; do b = nz(rng, -7, 7); while (b === a || b === -a);
+    const opts = shuffle(rng, [`x = ${fmt(b)}`, `x = ${fmt(-b)}`, `x = ${fmt(a)}`, 'Ninguno'].filter((v, i, s) => s.indexOf(v) === i));
+    return { q: `¿Qué valor se excluye del dominio de <b class="math">(${facP(a)}) / (${facP(b)})</b>?`, opts, ok: `x = ${fmt(b)}`, fb: `El denominador ${facP(b)} vale 0 en x = ${fmt(b)}.` };
+  },
+  notac(rng) {
+    const a = ri(rng, -6, 2), b = a + ri(rng, 1, 6), ca = rng() < .5, cb = rng() < .5;
+    const s = (x, c) => c ? '≤' : '<', ok = `${fmt(a)} ${s(a, ca)} x ${s(b, cb)} ${fmt(b)}`;
+    const opts = shuffle(rng, [ok, `${fmt(a)} ${s(a, !ca)} x ${s(b, !cb)} ${fmt(b)}`, `${fmt(a)} ${s(a, ca)} x ${s(b, !cb)} ${fmt(b)}`, `${fmt(a)} ${s(a, !ca)} x ${s(b, cb)} ${fmt(b)}`]);
+    return { q: `¿Qué desigualdad corresponde a <b class="math">${fmtSet([I(a, b, ca, cb)])}</b>?`, opts, ok, fb: 'Corchete = ≤ (se incluye); paréntesis = < (no se incluye).' };
+  },
+  perten(rng) {
+    const a = ri(rng, -6, 2), b = a + ri(rng, 3, 6), ca = rng() < .5, cb = rng() < .5, set = [I(a, b, ca, cb)];
+    const inside = ca ? a : cb ? b : a + 1;
+    const outs = [ca ? a - 1 : a, cb ? b + 1 : b, b + 2, a - 2].filter(v => v !== inside);
+    const opts = shuffle(rng, [inside, ...outs.slice(0, 3)]).map(v => `x = ${fmt(v)}`);
+    return { q: `¿Qué valor pertenece a <b class="math">${fmtSet(set)}</b>?`, opts, ok: `x = ${fmt(inside)}`, fb: `Con corchete el extremo se incluye; con paréntesis no.` };
+  }
+};
+
+/* =====================================================================
+   MOTOR DE PASOS: muestra cada paso, valida y da retroalimentación
+   opts: {mode:'mc'|'kb', maxTries, onStep(pts), onDone(result)}
+   ===================================================================== */
+const STEP_PTS = [100, 50, 20];
+function runProblem(root, prob, opts) {
+  const stepsEl = root; stepsEl.innerHTML = '';
+  const res = { pts: 0, max: prob.steps.length * 100, first: 0, steps: prob.steps.length, log: [] };
+  let idx = 0;
+  const next = () => {
+    if (idx >= prob.steps.length) { opts.onDone && opts.onDone(res); return; }
+    const st = prob.steps[idx], n = idx + 1; idx++;
+    const box = h('div', { class: 'step cur' });
+    const title = st.type === 'signs' ? 'Tabla de signos' : st.type === 'final' ? 'Conjunto solución' : st.title;
+    box.append(h('div', { class: 'step-h' }, h('span', { class: 'num' }, String(n)), title));
+    stepsEl.append(box); box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    let tries = 0;
+    const fbEl = h('div', { 'aria-live': 'polite' });
+    const hintEl = h('div');
+    const fail = (msg) => {
+      tries++; Snd.bad(); box.classList.remove('fail'); void box.offsetWidth; box.classList.add('fail');
+      fbEl.innerHTML = `<div class="fb no">✗ ${msg}</div>`;
+      const hint = st.hints[Math.min(tries - 1, st.hints.length - 1)];
+      if (hint) hintEl.innerHTML = `<div class="hint">💡 <b>Pista ${Math.min(tries, st.hints.length)}:</b> ${hint}</div>`;
+      MathBot.say(pickR(Math.random, CHEER), 'sad', 2600);
+      res.log.push({ step: title, ok: false });
+      if (tries >= opts.maxTries) { finish(0, true); return true; }
+      return false;
+    };
+    const finish = (pts, revealed) => {
+      res.pts += pts; if (pts === 100) res.first++;
+      box.classList.remove('cur'); box.classList.add('done');
+      box.querySelectorAll('button,input').forEach(b => b.disabled = true);
+      const shown = st.type === 'final' ? fmtSet(st.sol) : st.type === 'signs' ? 'Signos: ' + st.st.total.map(s => s > 0 ? '+' : '−').join(' | ') : st.answer;
+      fbEl.innerHTML = `<div class="fb ${revealed ? 'no' : 'ok'}">${revealed ? 'Respuesta correcta: ' : '✓ '}<span class="math">${esc(shown)}</span></div><div class="why">📘 ${st.why}</div>`;
+      if (st.type === 'signs') box.querySelectorAll('.sg').forEach(b => { const [r, c] = b.dataset.rc.split(',').map(Number); const v = r < st.rows.length ? st.st.rowSigns[r][c] : st.st.total[c]; b.className = 'sg ' + (v > 0 ? 'p' : 'm'); b.textContent = v > 0 ? '+' : '−'; });
+      if (!revealed) { Snd.ok(); MathBot.say(pickR(Math.random, PRAISE) + (tries === 0 ? ' A la primera.' : ''), 'happy', 2000); res.log.push({ step: title, ok: true }); }
+      opts.onStep && opts.onStep(pts, res);
+      setTimeout(next, revealed ? 900 : 450);
+    };
+    const award = () => finish(STEP_PTS[Math.min(tries, 2)], false);
+
+    if (st.type === 'mc') {
+      box.append(h('p', { style: 'margin:0 0 10px' }, st.prompt));
+      const grid = h('div', { class: 'opts' });
+      st.options.forEach(o => grid.append(h('button', {
+        class: 'opt', onclick: e => {
+          Snd.click();
+          if (o.ok) { e.currentTarget.classList.add('good'); award(); }
+          else { e.currentTarget.classList.add('bad'); e.currentTarget.disabled = true; fail(o.fb || 'No es correcto.'); }
+        }
+      }, o.t)));
+      box.append(grid);
+    } else if (st.type === 'signs') {
+      box.append(h('p', { style: 'margin:0 0 10px' }, 'Toca cada casilla para elegir el signo (+ o −) en cada intervalo. Luego comprueba.'));
+      const tbl = h('table'), head = h('tr', {}, h('th', {}, 'Factor \\ Intervalo'));
+      st.st.ivs.forEach(iv => head.append(h('th', {}, ivLabel(iv))));
+      tbl.append(head);
+      const allRows = [...st.rows.map(r => r.label), st.totalLabel];
+      allRows.forEach((lab, r) => {
+        const tr = h('tr', {}, h('th', { style: r === st.rows.length ? 'background:#EEF2FF' : '' }, lab));
+        st.st.ivs.forEach((_, c) => tr.append(h('td', {}, h('button', { class: 'sg', 'data-rc': r + ',' + c, 'aria-label': `Signo de ${lab} en ${ivLabel(st.st.ivs[c])}`, onclick: e => { Snd.key(); const b = e.currentTarget; b.classList.remove('wrong'); const v = b.textContent === '+' ? '−' : '+'; b.textContent = v; b.className = 'sg ' + (v === '+' ? 'p' : 'm'); } }, ''))));
+        tbl.append(tr);
+      });
+      box.append(h('div', { class: 'signs' }, tbl));
+      box.append(h('div', { class: 'row', style: 'margin-top:10px' }, h('button', {
+        class: 'btn pri', onclick: () => {
+          let bad = 0, empty = 0;
+          box.querySelectorAll('.sg').forEach(b => {
+            const [r, c] = b.dataset.rc.split(',').map(Number), want = r < st.rows.length ? st.st.rowSigns[r][c] : st.st.total[c];
+            if (!b.textContent) { empty++; return; }
+            if ((b.textContent === '+' ? 1 : -1) !== want) { bad++; b.classList.add('wrong'); }
+          });
+          if (empty) { fbEl.innerHTML = `<div class="fb no">Te faltan ${empty} casillas por completar.</div>`; return; }
+          if (bad) fail(`Hay ${bad} signo${bad > 1 ? 's' : ''} incorrecto${bad > 1 ? 's' : ''} (marcados en rojo). Usa un valor de prueba en cada intervalo.`);
+          else award();
+        }
+      }, 'Comprobar signos')));
+    } else if (st.type === 'final') {
+      box.append(h('p', { style: 'margin:0 0 10px' }, 'Escribe el conjunto solución en notación de intervalos.'));
+      const check = (txt) => {
+        const p = parseSet(txt);
+        if (p.infClosed) return fail('El infinito siempre va con paréntesis: no es un número que se alcance.');
+        if (p.err) { fbEl.innerHTML = `<div class="fb no">${p.err}</div>`; Snd.bad(); return; }
+        if (sameSet(p.set, st.sol)) award();
+        else {
+          let msg = 'Ese no es el conjunto solución.';
+          if (sameSet(toggleEnds(p.set), st.sol) || p.set.length === st.sol.length && normSet(p.set).every((x, k) => x.a === normSet(st.sol)[k].a && x.b === normSet(st.sol)[k].b)) msg = 'Los números están bien, pero revisa si cada extremo va con paréntesis o corchete.';
+          else if (sameSet(complement(p.set), st.sol)) msg = 'Elegiste la región contraria: revisa el signo que buscas.';
+          fail(msg);
+        }
+      };
+      if (opts.mode === 'mc') {
+        const grid = h('div', { class: 'opts' });
+        st.options.forEach(o => grid.append(h('button', { class: 'opt', onclick: e => { Snd.click(); const okk = o === fmtSet(st.sol); e.currentTarget.classList.add(okk ? 'good' : 'bad'); if (!okk) e.currentTarget.disabled = true; check(o); } }, o)));
+        box.append(grid);
+      } else {
+        box.append(keypad(check));
+      }
+    }
+    box.append(hintEl, fbEl);
+    if (st.type === 'final') {
+      const nl = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); nl.setAttribute('class', 'nl'); nl.id = 'nl' + Math.random().toString(36).slice(2, 8);
+      box.append(nl); nl.style.display = 'none';
+      const mo = new MutationObserver(() => { if (box.classList.contains('done')) { nl.style.display = ''; drawNL(nl, st.sol, { marks: prob.pole != null ? [{ x: prob.pole, label: 'x ≠ ' + fmt(prob.pole) }] : [] }); mo.disconnect(); } });
+      mo.observe(box, { attributes: true, attributeFilter: ['class'] });
+    }
+  };
+  next();
+  return res;
+}
+
+/* teclado numérico táctil para intervalos */
+function keypad(onOk) {
+  const wrap = h('div');
+  const inp = h('input', { class: 'inp', inputmode: 'none', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Respuesta en notación de intervalos', placeholder: 'Ej.: (−∞, 3] ∪ (5, ∞)' });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); onOk(inp.value); } });
+  const ins = t => { const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length; inp.value = inp.value.slice(0, s) + t + inp.value.slice(e); inp.setSelectionRange(s + t.length, s + t.length); };
+  const keys = [['7'], ['8'], ['9'], ['(', 'k-op'], ['[', 'k-op'], ['⌫', 'k-del'], ['4'], ['5'], ['6'], [')', 'k-op'], [']', 'k-op'], [',', 'k-op'], ['1'], ['2'], ['3'], ['−', 'k-op'], ['∞', 'k-op'], ['∪', 'k-op'], ['0'], ['C', 'k-del'], ['ℝ', 'k-op'], ['∅', 'k-op'], ['Comprobar ✓', 'k-ok']];
+  const pad = h('div', { class: 'kbd' });
+  keys.forEach(([k, c]) => pad.append(h('button', {
+    type: 'button', class: c || '', 'aria-label': k === '⌫' ? 'Borrar' : k === 'C' ? 'Limpiar' : k, onclick: () => {
+      Snd.key();
+      if (k === '⌫') { const s = inp.selectionStart ?? inp.value.length; if (s > 0) { inp.value = inp.value.slice(0, s - 1) + inp.value.slice(s); inp.setSelectionRange(s - 1, s - 1); } }
+      else if (k === 'C') inp.value = '';
+      else if (k.startsWith('Comprobar')) onOk(inp.value);
+      else ins(k === ',' ? ', ' : k === '∪' ? ' ∪ ' : k);
+    }
+  }, k)));
+  wrap.append(inp, pad);
+  return wrap;
+}
+
+/* =====================================================================
+   EVALUACIÓN DE LA JUSTIFICACIÓN
+   1) Si hay servidor (CONFIG.evalUrl) → Gemini evalúa con rúbrica.
+   2) Si no hay servidor o falla → rúbrica local por criterios.
+   ===================================================================== */
+const RUBRIC = {
+  base: [
+    { c: 'Describe la transformación inicial', w: ['rest', 'sum', 'pas', 'restar', 'sumar', 'agrup', 'igual', 'cero', 'lado', 'transpon', 'despej'] },
+    { c: 'Explica las operaciones y el sentido de la desigualdad', w: ['divid', 'multiplic', 'sentido', 'invierte', 'invertir', 'cambia', 'conserva', 'negativ', 'positiv', 'símbolo', 'simbolo', 'signo'] },
+    { c: 'Usa notación de intervalos correctamente', w: ['intervalo', 'paréntesis', 'parentesis', 'corchete', 'infinito', '∞', 'abierto', 'cerrado', 'incluye', 'excluye', 'unión', 'union'] }
+  ],
+  cuad: [{ c: 'Factoriza o halla las raíces', w: ['factor', 'raíz', 'raiz', 'raíces', 'raices', 'cero', 'crític', 'critic', 'cuadrát', 'fórmula'] }, { c: 'Analiza el signo en cada intervalo', w: ['signo', 'positiv', 'negativ', 'prueba', 'tabla', 'intervalo', 'evalu', 'reemplaz'] }],
+  rac: [{ c: 'Identifica la restricción de dominio', w: ['dominio', 'denominador', 'cero', 'restricc', 'excluy', 'no puede', 'indefin', 'divisi'] }, { c: 'Analiza el signo en cada intervalo', w: ['signo', 'positiv', 'negativ', 'prueba', 'tabla', 'intervalo', 'cociente'] }],
+  dob: [{ c: 'Opera los tres miembros', w: ['tres', 'miembro', 'ambos', 'cada', 'todos', 'extremos', 'lados'] }],
+  neg: [{ c: 'Justifica la inversión del sentido', w: ['invier', 'cambia', 'negativ', 'voltea', 'sentido'] }],
+  lin: [{ c: 'Justifica el despeje de x', w: ['despej', 'divid', 'aisl', 'coeficiente'] }]
+};
+function localEval(prob, text) {
+  const t = text.toLowerCase();
+  const crit = [...RUBRIC.base, ...(RUBRIC[prob.kind] || [])];
+  const words = t.split(/\s+/).filter(Boolean).length;
+  const nums = (prob.points || []).concat(normSet(prob.sol).flatMap(i => [i.a, i.b]).filter(isFinite));
+  const mentionsNums = nums.length ? nums.filter(n => t.replace(/−/g, '-').includes(String(n))).length / new Set(nums).size : 1;
+  const out = crit.map(k => { const hits = k.w.filter(w => t.includes(w)).length; return { criterio: k.c, puntaje: hits >= 2 ? 1 : hits === 1 ? .6 : 0 }; });
+  out.push({ criterio: 'Desarrollo y coherencia (pasos en orden, valores concretos)', puntaje: Math.min(1, (words >= 45 ? .5 : words / 90) + mentionsNums * .5) });
+  const nota = nota1(out.reduce((s, k) => s + k.puntaje, 0) / out.length * 5);
+  const falt = out.filter(k => k.puntaje < .6).map(k => k.criterio.toLowerCase());
+  const fb = words < 15 ? 'Tu justificación es muy corta. Explica cada paso: qué hiciste, por qué es válido y qué obtuviste.'
+    : falt.length ? `Buen intento. Para mejorar, explica con más detalle: ${falt.join('; ')}.` : '¡Muy buena justificación! Explicaste los pasos clave con argumentos matemáticos.';
+  return { nota, retroalimentacion: fb, criterios: out.map(k => ({ ...k, puntaje: Math.round(k.puntaje * 10) / 10 })), fuente: 'Rúbrica local' };
+}
+async function evalJustification(prob, text, nombre) {
+  if (CONFIG.evalUrl) {
+    try {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 25000);
+      const r = await fetch(CONFIG.evalUrl, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', ...(CONFIG.supabaseAnonKey ? { Authorization: 'Bearer ' + CONFIG.supabaseAnonKey, apikey: CONFIG.supabaseAnonKey } : {}) },
+        body: JSON.stringify({ nombre, inecuacion: prob.text, tipo: prob.name, solucion: fmtSet(prob.sol), pasos: prob.steps.map(s => s.type === 'final' ? 'Conjunto solución: ' + fmtSet(s.sol) : s.type === 'signs' ? 'Tabla de signos: ' + s.st.total.map(v => v > 0 ? '+' : '−').join(' | ') : `${s.title}: ${s.answer}`), justificacion: text.slice(0, 3000) })
+      });
+      clearTimeout(to);
+      if (r.ok) { const j = await r.json(); if (typeof j.nota === 'number') return { ...j, nota: nota1(j.nota), fuente: 'Gemini' }; }
+    } catch (e) { console.warn('Evaluación remota no disponible', e); }
+  }
+  return localEval(prob, text);
+}
+function justifyUI(container, prob, nombre, onResult, { required = false } = {}) {
+  const ta = h('textarea', { class: 'inp', id: 'just' + Date.now(), placeholder: 'Ej.: Primero pasé todos los términos a un lado para comparar con 0. Luego factoricé… Los puntos críticos son… En la tabla de signos… Como busco ≤ 0, elijo… y los extremos van con corchete porque…' });
+  const out = h('div', { 'aria-live': 'polite' });
+  const btn = h('button', {
+    class: 'btn teal', onclick: async () => {
+      if (ta.value.trim().split(/\s+/).length < 8) { out.innerHTML = '<div class="fb no">Escribe al menos un par de frases explicando tus pasos.</div>'; return; }
+      btn.disabled = true; btn.textContent = 'Evaluando…'; MathBot.say('Estoy leyendo tu justificación…', 'think', 6000);
+      const r = await evalJustification(prob, ta.value, nombre);
+      btn.textContent = 'Evaluada'; ta.readOnly = true;
+      out.innerHTML = `<div class="card" style="margin-top:12px;background:#F8FAFC"><div class="row"><span class="grade ${r.nota >= 4 ? 'hi' : r.nota >= 3 ? 'mid' : 'lo'}" style="font-size:40px">${fmtNota(r.nota)}</span><span class="muted">/ 5 · evaluado con ${esc(r.fuente)}</span></div><p style="margin-top:8px">${esc(r.retroalimentacion)}</p><div class="crit">${(r.criterios || []).map(k => `<span>${esc(k.criterio)}</span><b class="math">${typeof k.puntaje === 'number' ? (k.puntaje <= 1 ? Math.round(k.puntaje * 100) + ' %' : k.puntaje) : esc(k.puntaje)}</b>${k.comentario ? `<span class="muted" style="grid-column:1/-1;font-size:13px">${esc(k.comentario)}</span>` : ''}`).join('')}</div></div>`;
+      r.nota >= 3 ? (Snd.ok(), MathBot.say('¡Buena argumentación!', 'happy')) : (Snd.bad(), MathBot.say('Revisa la retroalimentación para mejorar tu justificación.', 'sad'));
+      onResult && onResult(r);
+    }
+  }, 'Evaluar mi justificación');
+  container.append(h('div', { class: 'field', style: 'margin-top:14px' }, h('label', { for: ta.id }, 'Justifica por escrito cada paso que realizaste' + (required ? '' : ' (opcional)')), ta), h('div', { class: 'row' }, btn), out);
+  return ta;
+}
+
+/* =====================================================================
+   ESTADO, NAVEGACIÓN Y RANKING
+   ===================================================================== */
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+const S = { name: store.get('ilab_name', ''), prog: store.get('ilab_prog', { levels: [], games: {} }), mode: store.get('ilab_mode', 'mc') };
+const saveProg = () => { store.set('ilab_prog', S.prog); renderProgress(); };
+const ALL = new URLSearchParams(location.search).has('todo');
+
+function go(v) {
+  $$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  $$('nav.tabs button').forEach(b => b.dataset.go === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (v === 'practica') renderLevels();
+  if (v === 'ranking') renderRanking();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function needName() {
+  if (S.name) return false;
+  go('inicio'); $('#nameInp').focus(); MathBot.say('Primero escribe tu nombre para poder jugar y competir.', 'think'); return true;
+}
+function setName(n) {
+  S.name = n.trim().slice(0, 24); store.set('ilab_name', S.name); $('#chipName').textContent = S.name || 'Sin nombre';
+}
+function addRank(entry) { const r = store.get('ilab_rank', []); r.push({ ...entry, d: Date.now() }); store.set('ilab_rank', r.slice(-300)); }
+function renderProgress() {
+  const passed = LEVELS.filter((_, i) => (S.prog.levels[i] || 0) >= 3).length, games = ['carrera', 'signos'].filter(g => S.prog.games[g] != null).length;
+  const p = Math.round((passed + games) / (LEVELS.length + 2) * 100);
+  $('#progBar').style.width = p + '%'; $('#progTxt').textContent = p + ' %';
+}
+let rkGame = 'carrera';
+function renderRanking() {
+  const all = store.get('ilab_rank', []).filter(e => e.g === rkGame);
+  const best = {}; all.forEach(e => { const k = e.n.toLowerCase() + (e.l ?? ''); if (!best[k] || e.s > best[k].s || (e.s === best[k].s && e.p > best[k].p)) best[k] = e; });
+  const rows = Object.values(best).sort((a, b) => b.s - a.s || b.p - a.p).slice(0, 20);
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+  $('#rkTable').innerHTML = `<tr><th>#</th><th>Jugador</th>${rkGame === 'practica' ? '<th>Nivel</th>' : '<th>Modo</th>'}<th class="n">Puntos</th><th class="n">Nota</th></tr>` +
+    (rows.length ? rows.map((e, i) => `<tr class="${e.n === S.name ? 'me' : ''}"><td class="medal">${medal(i)}</td><td>${esc(e.n)}</td><td>${rkGame === 'practica' ? 'Nivel ' + (e.l + 1) : esc(e.m || '')}</td><td class="n">${e.p}</td><td class="n"><b>${fmtNota(e.s)}</b></td></tr>`).join('') : '<tr><td colspan="5" class="muted">Aún no hay resultados. ¡Sé el primero!</td></tr>');
+  $('#rkNote').textContent = 'Se muestra el mejor resultado de cada jugador en este dispositivo. En las salas en línea, la tabla de la sala aparece al terminar la partida.';
+}
+
+/* =====================================================================
+   PRÁCTICA GUIADA POR NIVELES
+   ===================================================================== */
+const PER_LEVEL = 4;
+let P = null;
+function renderLevels() {
+  $('#lvlScreen').hidden = false; $('#exScreen').hidden = true; $('#lvlDone').hidden = true;
+  const g = $('#lvlGrid'); g.innerHTML = '';
+  LEVELS.forEach((L, i) => {
+    const best = S.prog.levels[i], open = ALL || i === 0 || (S.prog.levels[i - 1] || 0) >= 3;
+    g.append(h('button', { class: 'lvl', disabled: !open, onclick: () => { if (!needName()) startLevel(i); } },
+      h('span', { class: 'tag' }, 'Nivel ' + (i + 1)), h('b', {}, L.t), h('small', {}, L.d),
+      h('span', { class: 'st', style: `color:${best >= 3 ? 'var(--ok)' : 'var(--muted)'}` }, !open ? '🔒 Logra 3,0 en el nivel anterior' : best != null ? `Mejor nota: ${fmtNota(best)}` + (best >= 3 ? ' ✓' : '') : 'Sin intentar')));
+  });
+  $$('[data-mode]', $('#lvlScreen')).forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+}
+function startLevel(i) {
+  const rng = mulberry32((Math.random() * 2 ** 31) | 0);
+  P = { i, n: 0, pts: 0, max: 0, probs: Array.from({ length: PER_LEVEL }, () => GEN[LEVELS[i].k](rng)) };
+  $('#lvlScreen').hidden = true; $('#exScreen').hidden = false; $('#lvlDone').hidden = true;
+  MathBot.say(`Nivel ${i + 1}: ${LEVELS[i].t}. ¡Vamos paso a paso!`, 'happy');
+  showExercise();
+}
+function showExercise() {
+  const prob = P.probs[P.n];
+  $('#exLvl').textContent = `Nivel ${P.i + 1} · ${LEVELS[P.i].t}`;
+  $('#exCount').textContent = `Ejercicio ${P.n + 1} de ${PER_LEVEL}`;
+  $('#exScore').textContent = `⭐ ${P.pts} pts`;
+  $('#exIneq').textContent = prob.text;
+  runProblem($('#exSteps'), prob, {
+    mode: S.mode, maxTries: 3,
+    onStep: (pts) => { P.pts += pts; $('#exScore').textContent = `⭐ ${P.pts} pts`; },
+    onDone: (r) => {
+      P.max += r.max;
+      const box = h('div', { class: 'step', style: 'border-color:var(--teal)' });
+      box.append(h('div', { class: 'step-h' }, '✍️ Justificación'));
+      justifyUI(box, prob, S.name, null);
+      const last = P.n === PER_LEVEL - 1;
+      box.append(h('div', { class: 'row', style: 'margin-top:12px' }, h('span', { class: 'spacer' }), h('button', { class: 'btn pri', onclick: () => { if (last) endLevel(); else { P.n++; showExercise(); window.scrollTo({ top: 0, behavior: 'smooth' }); } } }, last ? 'Ver mi nota ▸' : 'Siguiente ejercicio ▸')));
+      $('#exSteps').append(box); box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+}
+function endLevel() {
+  const nota = nota1(P.pts / P.max * 5), prev = S.prog.levels[P.i];
+  if (prev == null || nota > prev) S.prog.levels[P.i] = nota; saveProg();
+  addRank({ n: S.name, g: 'practica', l: P.i, p: P.pts, s: nota });
+  const passed = nota >= 3;
+  $('#exScreen').hidden = true; const d = $('#lvlDone'); d.hidden = false;
+  d.innerHTML = '';
+  const m = h('div', { html: mascotSVG(passed ? 'happy' : 'sad') });
+  d.append(h('div', { class: 'card', style: 'text-align:center' }, m,
+    h('h2', {}, passed ? '¡Nivel superado!' : 'Sigue practicando'),
+    h('div', { class: `grade ${nota >= 4 ? 'hi' : nota >= 3 ? 'mid' : 'lo'}` }, fmtNota(nota)),
+    h('p', { class: 'muted' }, `${P.pts} de ${P.max} puntos posibles. ${passed ? (P.i < LEVELS.length - 1 ? 'Desbloqueaste el nivel ' + (P.i + 2) + '.' : '¡Completaste todos los niveles! Ya estás listo para los juegos.') : 'Necesitas 3,0 para desbloquear el siguiente nivel.'}`),
+    h('div', { class: 'card', style: 'text-align:left;background:#F8FAFC;margin:12px 0' }, h('b', {}, '🪞 Reflexiona'), h('p', { class: 'muted', style: 'margin:4px 0 0' }, '¿Qué paso te costó más en este nivel y qué hiciste para resolverlo? ¿Qué harías distinto la próxima vez?')),
+    h('div', { class: 'row', style: 'justify-content:center' },
+      h('button', { class: 'btn', onclick: () => startLevel(P.i) }, 'Repetir nivel'),
+      passed && P.i < LEVELS.length - 1 ? h('button', { class: 'btn pri', onclick: () => startLevel(P.i + 1) }, 'Siguiente nivel ▸') : null,
+      passed && P.i === LEVELS.length - 1 ? h('button', { class: 'btn pri', onclick: () => go('juegos') }, 'Ir a los juegos ▸') : null,
+      h('button', { class: 'btn ghost', onclick: renderLevels }, 'Niveles'))));
+  if (passed) { Snd.level(); confetti(); } else Snd.bad();
+}
+
+/* =====================================================================
+   JUEGOS EVALUATIVOS
+   ===================================================================== */
+const GAME_NAME = { carrera: 'Carrera de Intervalos', signos: 'Desafío de Signos' };
+let G = null;
+function showG(which) { ['gMenu', 'gLobby', 'gPlay', 'gEnd'].forEach(id => $('#' + id).hidden = id !== which); window.scrollTo({ top: 0 }); }
+function startGame(game, mode, players, seed) {
+  G = { game, mode, players, seed: seed ?? ((Math.random() * 2 ** 31) | 0), turn: 0, results: [] };
+  go('juegos'); playTurn();
+}
+function playTurn() {
+  const name = G.players[G.turn];
+  if (G.mode === 'local') {
+    showG('gPlay');
+    $('#gPlay').innerHTML = ''; $('#gPlay').append(h('div', { class: 'card', style: 'text-align:center' }, h('div', { html: mascotSVG('think') }), h('h2', {}, `Turno de ${name}`), h('p', { class: 'muted' }, `Jugador ${G.turn + 1} de ${G.players.length}. Pásale el dispositivo y que nadie mire 😉`), h('button', { class: 'btn pri', onclick: () => runGame(name) }, '¡Estoy listo!')));
+    Snd.join();
+  } else runGame(name);
+}
+function runGame(name) {
+  showG('gPlay');
+  const done = r => {
+    r.name = name; G.results.push(r);
+    addRank({ n: name, g: G.game, p: r.puntos, s: r.nota, m: G.mode === 'online' ? 'Sala ' + Room.code : G.mode === 'local' ? 'Por turnos' : 'Individual' });
+    if (name === S.name || G.mode !== 'local') { const b = S.prog.games[G.game]; if (b == null || r.nota > b) { S.prog.games[G.game] = r.nota; saveProg(); } }
+    if (G.mode === 'online') Room.send('final', { id: Room.me, name, puntos: r.puntos, nota: r.nota });
+    if (G.mode === 'local' && G.turn < G.players.length - 1) { G.turn++; playTurn(); } else showEnd();
+  };
+  (G.game === 'carrera' ? playCarrera : playSignos)(name, done);
+}
+const progress = (name, pts, step, total) => { if (G.mode === 'online') Room.send('prog', { id: Room.me, name, pts, step, total }); };
+
+/* ---- Juego 1: Carrera de Intervalos ---- */
+function playCarrera(name, done) {
+  const N = 10, T = 20, qs = quickQ(mulberry32(G.seed), N);
+  let k = 0, pts = 0, ok = 0, timer = null;
+  const root = $('#gPlay');
+  const show = () => {
+    if (k >= N) { clearInterval(timer); return done({ puntos: pts, nota: nota1(ok * 0.5), aciertos: ok, total: N }); }
+    const q = qs[k]; let left = T, answered = false;
+    root.innerHTML = '';
+    const hud = h('div', { class: 'hud' }, h('span', { class: 'pill' }, `⚡ ${GAME_NAME.carrera}`), h('span', { class: 'pill' }, `👤 ${name}`), h('span', { class: 'pill' }, `Pregunta ${k + 1}/${N}`), h('span', { class: 'pill' }, `⭐ ${pts}`), h('span', { class: 'pill' }, `✓ ${ok}`));
+    const bar = h('i', { style: 'width:100%' }), fb = h('div', { 'aria-live': 'polite' });
+    const card = h('div', { class: 'card' }, h('p', { html: q.q, style: 'font-size:18px;font-weight:600' }));
+    if (q.nl) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'nl'); sv.id = 'q' + k; card.append(sv); drawNL(sv, q.nl); }
+    const grid = h('div', { class: 'opts' });
+    const answer = (o, btn) => {
+      if (answered) return; answered = true; clearInterval(timer);
+      const good = o === q.ok;
+      $$('.opt', grid).forEach(b => { b.disabled = true; if (b.textContent === q.ok) b.classList.add('good'); });
+      if (good) { const gain = 100 + Math.round(left / T * 100); pts += gain; ok++; Snd.ok(); MathBot.say(`${pickR(Math.random, PRAISE)} +${gain}`, 'happy', 1500); fb.innerHTML = `<div class="fb ok">✓ Correcto (+${gain}). ${q.fb}</div>`; }
+      else { if (btn) btn.classList.add('bad'); Snd.bad(); MathBot.say(o == null ? '¡Se acabó el tiempo!' : pickR(Math.random, CHEER), 'sad', 1500); fb.innerHTML = `<div class="fb no">✗ ${o == null ? 'Tiempo agotado.' : 'Incorrecto.'} ${q.fb}</div>`; }
+      progress(name, pts, k + 1, N);
+      k++; setTimeout(show, 1900);
+    };
+    q.opts.forEach(o => grid.append(h('button', { class: 'opt', onclick: e => answer(o, e.currentTarget) }, o)));
+    card.append(grid, fb);
+    root.append(hud, h('div', { class: 'timer' }, bar), card);
+    timer = setInterval(() => { left -= .25; bar.style.width = Math.max(0, left / T * 100) + '%'; if (left <= 5 && Math.abs(left - Math.round(left)) < .01) Snd.tick(); if (left <= 0) answer(null); }, 250);
+  };
+  show();
+}
+
+/* ---- Juego 2: Desafío de Signos ---- */
+function playSignos(name, done) {
+  const rng = mulberry32(G.seed), probs = ['neg', 'dob', 'cuad', 'rac'].map(k => GEN[k](rng));
+  let k = 0, pts = 0, max = 0;
+  const root = $('#gPlay');
+  const show = () => {
+    if (k >= probs.length) return justify();
+    const prob = probs[k]; root.innerHTML = '';
+    const sc = h('span', { class: 'pill' }, `⭐ ${pts}`);
+    root.append(h('div', { class: 'hud' }, h('span', { class: 'pill' }, `🧭 ${GAME_NAME.signos}`), h('span', { class: 'pill' }, `👤 ${name}`), h('span', { class: 'pill' }, `Reto ${k + 1}/${probs.length} · ${prob.name}`), sc));
+    const steps = h('div', { class: 'steps' });
+    root.append(h('div', { class: 'card' }, h('p', { class: 'muted', style: 'margin:0 0 6px' }, 'Resuelve paso a paso (2 intentos por paso):'), h('div', { class: 'big-math' }, prob.text), steps));
+    runProblem(steps, prob, {
+      mode: 'kb', maxTries: 2,
+      onStep: p => { pts += p; sc.textContent = `⭐ ${pts}`; progress(name, pts, k, probs.length + 1); },
+      onDone: r => { max += r.max; steps.append(h('div', { class: 'row', style: 'margin-top:10px' }, h('span', { class: 'spacer' }), h('button', { class: 'btn pri', onclick: () => { k++; show(); } }, k < probs.length - 1 ? 'Siguiente reto ▸' : 'Ir a la justificación ▸'))); }
+    });
+  };
+  const justify = () => {
+    const prob = probs[2]; root.innerHTML = '';
+    const c = h('div', { class: 'card' }, h('h3', {}, '✍️ Reto final: justifica tu procedimiento'), h('p', { class: 'muted' }, 'Explica con tus palabras, paso a paso, cómo resolviste esta inecuación y por qué cada paso es válido. Vale el 30 % de la nota.'), h('div', { class: 'big-math' }, prob.text), h('p', { class: 'muted', style: 'margin-top:8px' }, 'Solución: ', h('b', { class: 'math' }, fmtSet(prob.sol))));
+    root.append(c);
+    justifyUI(c, prob, name, r => {
+      const proc = pts / max, nota = nota1(proc * 5 * .7 + r.nota * .3);
+      const puntos = pts + Math.round(r.nota * 60);
+      progress(name, puntos, probs.length + 1, probs.length + 1);
+      c.append(h('div', { class: 'row', style: 'margin-top:12px' }, h('span', { class: 'spacer' }), h('button', { class: 'btn pri', onclick: () => done({ puntos, nota, proc: nota1(proc * 5), just: r.nota, fuente: r.fuente }) }, 'Ver resultados ▸')));
+    }, { required: true });
+  };
+  show();
+}
+
+/* ---- Resultados ---- */
+function showEnd() {
+  showG('gEnd');
+  const root = $('#gEnd'); root.innerHTML = '';
+  const mine = G.results[G.results.length - 1];
+  const head = h('div', { class: 'card', style: 'text-align:center' });
+  if (G.mode === 'local') head.append(h('div', { html: mascotSVG('happy') }), h('h2', {}, '¡Partida terminada!'), h('p', { class: 'muted' }, `${GAME_NAME[G.game]} · ${G.players.length} jugadores por turnos`));
+  else {
+    const n = mine.nota;
+    head.append(h('div', { html: mascotSVG(n >= 3 ? 'happy' : 'sad') }), h('h2', {}, n >= 4 ? '¡Excelente desempeño!' : n >= 3 ? '¡Aprobado!' : 'Puedes mejorar'),
+      h('div', { class: `grade ${n >= 4 ? 'hi' : n >= 3 ? 'mid' : 'lo'}` }, fmtNota(n)), h('p', { class: 'muted' }, `Nota de 0 a 5 · ${mine.puntos} puntos`),
+      G.game === 'carrera' ? h('p', {}, `Aciertos: ${mine.aciertos} de ${mine.total} (cada acierto vale 0,5).`) : h('div', { class: 'crit', style: 'max-width:380px;margin:0 auto;text-align:left' }, h('span', {}, 'Procedimiento (70 %)'), h('b', {}, fmtNota(mine.proc)), h('span', {}, `Justificación (30 %, ${mine.fuente})`), h('b', {}, fmtNota(mine.just))));
+  }
+  const board = h('table', { class: 'board', id: 'endBoard' });
+  root.append(head, h('div', { class: 'card', style: 'margin-top:16px' }, h('h3', {}, G.mode === 'online' ? `Tabla de la sala ${Room.code}` : 'Tabla de la partida'), board),
+    h('div', { class: 'row', style: 'margin-top:16px;justify-content:center' },
+      G.mode !== 'online' ? h('button', { class: 'btn pri', onclick: () => startGame(G.game, G.mode, G.players) }, 'Jugar de nuevo') : (Room.host ? h('button', { class: 'btn pri', onclick: () => Room.start() }, 'Nueva partida en la sala') : h('span', { class: 'muted' }, 'Espera a que el anfitrión inicie otra partida.')),
+      h('button', { class: 'btn', onclick: () => { if (G.mode === 'online') Room.leave(); showG('gMenu'); } }, 'Menú de juegos'),
+      h('button', { class: 'btn ghost', onclick: () => go('ranking') }, 'Ranking')));
+  renderBoard();
+  if ((G.mode === 'local' ? Math.max(...G.results.map(r => r.nota)) : mine.nota) >= 3) { Snd.win(); confetti(); }
+}
+function renderBoard() {
+  const b = $('#endBoard'); if (!b) return;
+  let rows;
+  if (G && G.mode === 'online') rows = Object.values(Room.board).map(r => ({ name: r.name, puntos: r.puntos ?? r.pts ?? 0, nota: r.nota, live: r.nota == null, step: r.step, total: r.total }));
+  else rows = G.results.map(r => ({ name: r.name, puntos: r.puntos, nota: r.nota }));
+  rows.sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1) || b.puntos - a.puntos);
+  const medal = i => ['🥇', '🥈', '🥉'][i] || (i + 1);
+  b.innerHTML = `<tr><th>#</th><th>Jugador</th><th class="n">Puntos</th><th class="n">Nota</th></tr>` + rows.map((r, i) => `<tr class="${r.name === S.name ? 'me' : ''}"><td class="medal">${medal(i)}</td><td>${esc(r.name)}</td><td class="n">${r.puntos}</td><td class="n">${r.live ? `<span class="muted">jugando… ${r.step ?? 0}/${r.total ?? '?'}</span>` : '<b>' + fmtNota(r.nota) + '</b>'}</td></tr>`).join('');
+}
+
+/* ---- Jugadores por turnos (mismo dispositivo) ---- */
+let pendingLocal = null;
+function openNames(game) {
+  pendingLocal = game; const list = $('#namesList'); list.innerHTML = '';
+  const add = v => { if ($$('input', list).length >= 8) return; list.append(h('div', { class: 'field' }, h('input', { class: 'inp', maxlength: 24, value: v || '', placeholder: 'Nombre del jugador ' + ($$('input', list).length + 1), 'aria-label': 'Nombre del jugador' }))); };
+  add(S.name); add('');
+  $('#addName').onclick = () => { add(''); Snd.click(); };
+  $('#namesModal').classList.add('on'); $$('input', list)[1].focus();
+}
+$('#namesForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const names = $$('#namesList input').map(i => i.value.trim()).filter(Boolean);
+  const uniq = [...new Set(names)];
+  if (uniq.length < 2) { MathBot.say('Escribe al menos 2 nombres distintos.', 'think'); return; }
+  $('#namesModal').classList.remove('on'); startGame(pendingLocal, 'local', uniq.slice(0, 8));
+});
+$('#nmCancel').onclick = () => $('#namesModal').classList.remove('on');
+
+/* =====================================================================
+   SALAS EN LÍNEA (Supabase Realtime, máximo 8 jugadores)
+   ===================================================================== */
+const Room = {
+  ch: null, code: '', host: false, game: '', me: Math.random().toString(36).slice(2, 10), players: [], board: {}, started: false,
+  enabled: () => !!(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey),
+  async client() {
+    if (this._c) return this._c;
+    if (!window.supabase) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'; s.onload = ok; s.onerror = ko; document.head.append(s); });
+    return (this._c = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey));
+  },
+  async open(code, host, game) {
+    if (!this.enabled()) { $('#roomStatus').innerHTML = '<span class="notice">Las salas en línea aún no están activadas en esta OVA (falta configurar el servidor). Mientras tanto juega <b>Individual</b> o <b>Por turnos</b>.</span>'; MathBot.say('Las salas en línea todavía no están activadas. Prueba el modo por turnos.', 'think'); return; }
+    if (needName()) return;
+    await this.leave();
+    this.code = code; this.host = host; this.game = game; this.board = {}; this.started = false;
+    let c; try { c = await this.client(); } catch (e) { $('#roomStatus').textContent = 'No se pudo conectar con el servidor de salas. Revisa tu conexión.'; return; }
+    const ch = c.channel('inecuacionlab-' + code, { config: { presence: { key: this.me }, broadcast: { self: true } } });
+    this.ch = ch;
+    ch.on('presence', { event: 'sync' }, () => {
+      const st = ch.presenceState();
+      this.players = Object.values(st).map(a => a[0]).sort((a, b) => a.t - b.t);
+      const idx = this.players.findIndex(p => p.id === this.me);
+      if (idx >= 8) { this.leave(); showG('gMenu'); $('#roomStatus').innerHTML = '<span class="notice">La sala está llena (máximo 8 jugadores).</span>'; return; }
+      const h0 = this.players.find(p => p.host); if (h0 && !this.host) this.game = h0.game;
+      if (!this.started) this.lobby();
+    });
+    ch.on('broadcast', { event: 'start' }, ({ payload }) => {
+      if (!this.players.slice(0, 8).some(p => p.id === this.me)) return;
+      this.started = true; this.game = payload.game; this.board = {};
+      this.players.slice(0, 8).forEach(p => this.board[p.id] = { name: p.name, pts: 0, step: 0 });
+      Snd.join(); startGame(payload.game, 'online', [S.name], payload.seed);
+    });
+    ch.on('broadcast', { event: 'prog' }, ({ payload }) => { const b = this.board[payload.id] || (this.board[payload.id] = { name: payload.name }); if (b.nota == null) Object.assign(b, { pts: payload.pts, puntos: payload.pts, step: payload.step, total: payload.total }); renderBoard(); });
+    ch.on('broadcast', { event: 'final' }, ({ payload }) => { this.board[payload.id] = { name: payload.name, puntos: payload.puntos, nota: payload.nota }; renderBoard(); });
+    ch.subscribe(async s => {
+      if (s === 'SUBSCRIBED') { await ch.track({ id: this.me, name: S.name, host: this.host, game: this.game, t: Date.now() }); Snd.join(); }
+      else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { $('#roomStatus').textContent = 'No se pudo entrar a la sala. Intenta de nuevo.'; }
+    });
+    this.lobby();
+  },
+  lobby() {
+    showG('gLobby'); go('juegos'); showG('gLobby');
+    const root = $('#gLobby'); root.innerHTML = '';
+    const hostP = this.players.find(p => p.host);
+    root.append(h('div', { class: 'card', style: 'text-align:center' },
+      h('span', { class: 'tag' }, GAME_NAME[this.game] || 'Sala'), h('h2', {}, this.host ? 'Tu sala está lista' : 'Estás en la sala'),
+      h('p', { class: 'muted' }, 'Código de la sala:'), h('div', { class: 'room-code' }, this.code),
+      h('p', { class: 'muted' }, `${this.players.length} de 8 jugadores`),
+      h('div', { class: 'players', style: 'justify-content:center' }, ...this.players.slice(0, 8).map(p => h('span', {}, (p.host ? '👑 ' : '') + p.name))),
+      h('div', { class: 'row', style: 'justify-content:center;margin-top:16px' },
+        this.host ? h('button', { class: 'btn pri', onclick: () => this.start() }, '▶ Iniciar partida') : h('span', { class: 'muted' }, hostP ? `Esperando a que ${hostP.name} inicie…` : 'Esperando al anfitrión…'),
+        h('button', { class: 'btn ghost', onclick: () => { this.leave(); showG('gMenu'); } }, 'Salir'))));
+  },
+  start() { if (this.host && this.ch) this.send('start', { game: this.game, seed: (Math.random() * 2 ** 31) | 0 }); },
+  send(event, payload) { if (this.ch) this.ch.send({ type: 'broadcast', event, payload }); },
+  async leave() { if (this.ch) { try { await this.ch.untrack(); await this._c.removeChannel(this.ch); } catch (e) { } } this.ch = null; this.players = []; }
+};
+const newCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+
+/* =====================================================================
+   APRENDE: explorador ecuación vs. inecuación
+   ===================================================================== */
+function explore() {
+  const x = +$('#xSlider').value; $('#xVal').textContent = fmt(x);
+  const v = 2 * x + 1, q = x * x - x - 6;
+  const row = (lab, ok, val) => `<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span class="math">${lab}</span><span class="math muted">${val}</span><b style="color:${ok ? 'var(--ok)' : 'var(--rose)'}">${ok ? '✓ Verdadero' : '✗ Falso'}</b></div>`;
+  $('#explore').innerHTML = row('2x + 1 = 7', v === 7, `${fmt(v)} = 7`) + row('2x + 1 < 7', v < 7, `${fmt(v)} < 7`) + row('x² − x − 6 ≤ 0', q <= 0, `${fmt(q)} ≤ 0`);
+  drawNL($('#exploreNL'), [I(-Infinity, 3)], { min: -6, max: 8, cursor: x, marks: [{ x: 3, label: '2x+1=7', color: '#0D9488', fill: '#0D9488' }] });
+}
+
+/* ---------- confeti ---------- */
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = $('#confetti'), cx = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#4F46E5', '#0D9488', '#D97706', '#E11D48', '#7C3AED', '#F59E0B'];
+  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .5, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, r: 4 + Math.random() * 5, c: pickR(Math.random, cols), a: Math.random() * 6 }));
+  let f = 0; (function tick() { cx.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += .1; cx.fillStyle = p.c; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); cx.restore(); }); if (++f < 180) requestAnimationFrame(tick); else cx.clearRect(0, 0, cv.width, cv.height); })();
+}
+
+/* =====================================================================
+   INICIO
+   ===================================================================== */
+$('#heroMath').innerHTML = mascotSVG();
+$('#floatMath').innerHTML = mascotSVG('sm');
+setName(S.name); if (S.name) { $('#nameInp').value = S.name; $('#heroBubble').innerHTML = `¡Hola de nuevo, <b>${esc(S.name)}</b>! Continúa en <b>Aprende</b>, <b>Practica</b> o ve directo a los <b>Juegos</b>.`; }
+renderProgress();
+$('#mute').textContent = Snd.on ? '🔊' : '🔇';
+$('#mute').onclick = () => { Snd.on = !Snd.on; localStorage.setItem('ilab_mute', Snd.on ? '0' : '1'); $('#mute').textContent = Snd.on ? '🔊' : '🔇'; $('#mute').setAttribute('aria-label', Snd.on ? 'Silenciar sonidos' : 'Activar sonidos'); Snd.click(); };
+document.addEventListener('pointerdown', () => Snd.init(), { once: true });
+$$('[data-go]').forEach(b => b.addEventListener('click', () => { Snd.click(); go(b.dataset.go); }));
+$('#chip').onclick = () => { go('inicio'); $('#nameInp').focus(); $('#nameInp').select(); };
+$('#nameForm').addEventListener('submit', e => {
+  e.preventDefault(); const n = $('#nameInp').value.trim(); if (!n) return;
+  setName(n); Snd.level();
+  const hm = $('#heroMath svg'); hm.setAttribute('class', 'mascot happy'); setTimeout(() => hm.setAttribute('class', 'mascot'), 1500);
+  $('#heroBubble').innerHTML = `¡Mucho gusto, <b>${esc(n)}</b>! Te recomiendo empezar por <b>Aprende</b>. Te acompañaré en cada paso.`;
+  setTimeout(() => go('aprende'), 1300);
+});
+$$('#lvlScreen [data-mode]').forEach(b => b.onclick = () => { S.mode = b.dataset.mode; store.set('ilab_mode', S.mode); Snd.click(); renderLevels(); });
+$('#exBack').onclick = () => { Snd.click(); renderLevels(); };
+$$('[data-play]').forEach(b => b.onclick = () => { Snd.click(); if (needName()) return; b.dataset.mode === 'local' ? openNames(b.dataset.play) : startGame(b.dataset.play, 'solo', [S.name]); });
+$$('[data-room]').forEach(b => b.onclick = () => { Snd.click(); Room.open(newCode(), true, b.dataset.room); });
+$('#joinForm').addEventListener('submit', e => { e.preventDefault(); const c = $('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) { $('#roomStatus').textContent = 'El código tiene 4 letras.'; return; } Room.open(c, false, ''); });
+$$('[data-rk]').forEach(b => b.onclick = () => { rkGame = b.dataset.rk; $$('[data-rk]').forEach(x => x.classList.toggle('on', x === b)); Snd.click(); renderRanking(); });
+$('#xSlider').addEventListener('input', explore); explore();
+drawNL($('#exampleNL'), [I(-2, 3, true, true)], { min: -5, max: 6 });
+if (!Room.enabled()) $('#roomStatus').innerHTML = 'Pide el código de 4 letras a quien creó la sala. <span class="muted">(Las salas en línea se activan cuando se configura el servidor; mientras tanto usa Individual o Por turnos.)</span>';
+</script>
+</body></html>
